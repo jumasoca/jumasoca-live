@@ -72,8 +72,8 @@
   /* LivePix (iframes) */
   .lp{position:absolute;width:800px;height:600px;pointer-events:none;}
   .lp iframe{width:800px;height:600px;border:0;background:transparent;display:block;}
-  #lpqr{width:96px;height:108px;overflow:hidden;}
-  #lpqr iframe{position:absolute;left:-352px;top:-246px;}
+  #lpqr{width:270px;height:290px;overflow:hidden;}
+  #lpqr iframe{position:absolute;left:-265px;top:-155px;}
 </style>
 </head>
 <body>
@@ -396,7 +396,7 @@
   function lpLayout(){
     var k=window.innerWidth/1920;
     var q=document.getElementById('lpqr'),a=document.getElementById('lpalert');
-    var qs=(num(p.get('qrs'))||3.4)*k, as=(num(p.get('as'))||0.8)*k;
+    var qs=(num(p.get('qrs'))||1.2)*k, as=(num(p.get('as'))||0.8)*k;
     var pos=(p.get('qrpos')||'br').toLowerCase(), m=14*k;
     q.style.left=q.style.right=q.style.top=q.style.bottom='auto';
     var v=pos.charAt(0)==='t'?'top':'bottom', h=pos.charAt(1)==='l'?'left':'right';
@@ -404,7 +404,7 @@
     var vm=v==='top'?190*k:(pos==='bl'?250*k:m);
     // ajuste fino do recorte: ?qrx=5 (move o conteúdo pra esquerda) ?qry=5 (pra cima)
     var fr=q.querySelector('iframe');
-    if(fr&&p.get('qrcrop')!=='0'){fr.style.left=(-352-(num(p.get('qrx'))||0))+'px';fr.style.top=(-246-(num(p.get('qry'))||0))+'px';}
+    if(fr&&p.get('qrcrop')!=='0'){fr.style.left=(-265-(num(p.get('qrx'))||0))+'px';fr.style.top=(-155-(num(p.get('qry'))||0))+'px';}
     q.style[v]=vm+'px'; q.style[h]=m+'px';
     q.style.transformOrigin=v+' '+h; q.style.transform='scale('+qs+')';
     var ap=(p.get('apos')||'direita');
