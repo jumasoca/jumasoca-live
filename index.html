@@ -111,6 +111,7 @@
       <div class="c"><i>😮</i>!eita</div>
       <div class="c"><i>🙄</i>!claudia</div>
       <div class="c"><i>🤑</i>!rica</div>
+      <div class="c"><i>🙈</i>!laele</div>
     </div>
     <div class="ft">💸 Pix com mensagem lida na live: <b>livepix.gg/jumasoca</b></div>
     <div class="bar" id="cmdbar"></div>
@@ -151,7 +152,7 @@
   render();
 
   // ---------- Sons (MP3 reais da pasta sons/, Mixkit – licença livre) ----------
-  var SONS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito'];
+  var SONS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele'];
   var VOL=Math.min(1,Math.max(0,num(p.get('vol'))||0.9));
   var cache={};
   SONS.forEach(function(n){var a=new Audio('sons/'+n+'.mp3');a.preload='auto';cache[n]=a;});
@@ -221,7 +222,7 @@
   // ---------- Comandos ----------
   // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
   // Qualquer um:    !kkk !susto !amor !fogo !doce !gg  (emoji + som)
-  //                 memes: !pix !kiko !calma !cavalo !rapaz !errou !acertou !uepa !tome !eita !claudia !rica (só som)
+  //                 memes: !pix !kiko !calma !cavalo !rapaz !errou !acertou !uepa !tome !eita !claudia !rica !laele (só som)
   // Sons: 1 a cada 6s pra todo mundo. ?som=0 desliga. ?vol=0.5 volume.
   // ?botaosom=1 mostra o botão "toque pra ativar os sons" (pra usar num 2º celular no Chrome)
   //                 !comandos mostra o card com a lista (1x por minuto). ?comandos=0 desliga o card.
