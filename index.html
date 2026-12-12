@@ -97,22 +97,20 @@
       <div class="c"><i>😂</i>!kkk</div><div class="c"><i>😱</i>!susto</div><div class="c"><i>🔥</i>!fogo</div>
       <div class="c"><i>💜</i>!amor</div><div class="c"><i>🥜</i>!doce</div><div class="c"><i>🏆</i>!gg</div>
     </div>
-    <div class="sec">SÓ SOM</div>
+    <div class="sec">MEMES (SOM)</div>
     <div class="grid">
-      <div class="c"><i>📯</i>!buzina</div>
-      <div class="c"><i>🥁</i>!tss</div>
-      <div class="c"><i>🎺</i>!triste</div>
-      <div class="c"><i>🌀</i>!boing</div>
-      <div class="c"><i>👏</i>!palmas</div>
-      <div class="c"><i>😨</i>!suspense</div>
-      <div class="c"><i>❌</i>!erro</div>
-      <div class="c"><i>🤣</i>!hiena</div>
-      <div class="c"><i>🔨</i>!bonk</div>
-      <div class="c"><i>💨</i>!pum</div>
-      <div class="c"><i>🐒</i>!zoeira</div>
-      <div class="c"><i>🪘</i>!rufar</div>
-      <div class="c"><i>🤧</i>!atchim</div>
-      <div class="c"><i>😵</i>!panico</div>
+      <div class="c"><i>💸</i>!pix</div>
+      <div class="c"><i>🤣</i>!kiko</div>
+      <div class="c"><i>😳</i>!calma</div>
+      <div class="c"><i>🐴</i>!cavalo</div>
+      <div class="c"><i>🎤</i>!rapaz</div>
+      <div class="c"><i>❌</i>!errou</div>
+      <div class="c"><i>🎯</i>!acertou</div>
+      <div class="c"><i>🙌</i>!uepa</div>
+      <div class="c"><i>👊</i>!tome</div>
+      <div class="c"><i>😮</i>!eita</div>
+      <div class="c"><i>🙄</i>!claudia</div>
+      <div class="c"><i>🤑</i>!rica</div>
     </div>
     <div class="ft">💸 Pix com mensagem lida na live: <b>livepix.gg/jumasoca</b></div>
     <div class="bar" id="cmdbar"></div>
@@ -153,7 +151,7 @@
   render();
 
   // ---------- Sons (MP3 reais da pasta sons/, Mixkit – licença livre) ----------
-  var SONS=['caixa','moedas','vitoria','kkk','tss','triste','boing','palmas','suspense','erro','grito','hiena','bonk','buzina','pum','beijo','torcida','zoeira','rufar','atchim','panico'];
+  var SONS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito'];
   var VOL=Math.min(1,Math.max(0,num(p.get('vol'))||0.9));
   var cache={};
   SONS.forEach(function(n){var a=new Audio('sons/'+n+'.mp3');a.preload='auto';cache[n]=a;});
@@ -164,7 +162,7 @@
     var a=cache[nome].cloneNode();a.volume=VOL;
     var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(p.get('botaosom')==='1')document.getElementById('somBtn').classList.remove('hide');});
   }
-  document.getElementById('somBtn').addEventListener('click',function(){this.classList.add('hide');var a=cache.caixa.cloneNode();a.volume=VOL;a.play();});
+  document.getElementById('somBtn').addEventListener('click',function(){this.classList.add('hide');var a=cache.pix.cloneNode();a.volume=VOL;a.play();});
 
   // ---------- Efeitos ----------
   var fx=document.getElementById('fx');
@@ -223,7 +221,7 @@
   // ---------- Comandos ----------
   // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
   // Qualquer um:    !kkk !susto !amor !fogo !doce !gg  (emoji + som)
-  //                 !buzina !tss !triste !boing !palmas !suspense !erro !hiena !bonk !pum !zoeira !rufar !atchim !panico (só som)
+  //                 memes: !pix !kiko !calma !cavalo !rapaz !errou !acertou !uepa !tome !eita !claudia !rica (só som)
   // Sons: 1 a cada 6s pra todo mundo. ?som=0 desliga. ?vol=0.5 volume.
   // ?botaosom=1 mostra o botão "toque pra ativar os sons" (pra usar num 2º celular no Chrome)
   //                 !comandos mostra o card com a lista (1x por minuto). ?comandos=0 desliga o card.
@@ -231,17 +229,17 @@
   function comando(txt,tags){
     var t=txt.trim();if(t.charAt(0)!=='!')return false;
     var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
-    var SOM_REACAO={kkk:'kkk',susto:'grito',amor:'beijo',fogo:'torcida',doce:'moedas',gg:'vitoria'};
+    var SOM_REACAO={kkk:'kiko',susto:'grito',amor:'delicia',fogo:'uepa',doce:'pix',gg:'acertou'};
     if(c==='comandos'||c==='comando'||c==='cmds'){if(p.get('comandos')!=='0'&&Date.now()-ultimoCmd>60000){ultimoCmd=Date.now();mostrarComandos();}return true;}
     if(REACOES[c]){chuva(REACOES[c],22);tocar(SOM_REACAO[c]);return true;}
-    if(SONS.indexOf(c)>=0&&['vitoria','caixa','moedas','kkk','grito','beijo','torcida'].indexOf(c)<0){tocar(c);return true;}
+    if(SONS.indexOf(c)>=0){tocar(c);return true;}
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
     var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora','som'];
     if(conhecidos.indexOf(c)<0)return false;
     if(!ok)return true;
     var n=num(arg),antes=valor;
     if(c==='vendas'||c==='venda'){if(isNaN(n))return true;valor=n;}
-    else if(c==='mais'){if(isNaN(n))return true;valor+=n;popVenda(n);tocar('caixa',true);}
+    else if(c==='mais'){if(isNaN(n))return true;valor+=n;popVenda(n);tocar('rica',true);}
     else if(c==='menos'){if(isNaN(n))return true;valor=Math.max(0,valor-n);}
     else if(c==='meta'){if(isNaN(n))return true;meta=n;}
     else if(c==='desafio'){var d=arg.match(/^(\d+)\s+(.+)$/);if(d)banner('🎯 DESAFIO',d[2],parseInt(d[1],10));else if(arg)banner('🎯 DESAFIO',arg,0,0);return true;}
@@ -249,9 +247,9 @@
     else if(c==='limpar'){clearInterval(bannerTimer);document.getElementById('banner').classList.add('hide');return true;}
     else if(c==='marca'){marcar();return true;}
     else if(c==='som'){tocar(arg.toLowerCase(),true);return true;}
-    else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);tocar('vitoria',true);return true;}
+    else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);tocar('acertou',true);return true;}
     render();
-    if(meta>0&&antes<meta&&valor>=meta)(grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']),tocar('vitoria',true));
+    if(meta>0&&antes<meta&&valor>=meta)(grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']),tocar('acertou',true));
     return true;
   }
 
