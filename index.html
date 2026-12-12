@@ -34,6 +34,23 @@
   .msg .tw{display:inline-block;vertical-align:-.2em;width:1.05em;height:1.05em;margin-right:.3em;}
   .msg .name{font-weight:800;margin-right:.1em;}
   .hide{display:none!important;}
+  /* Card de comandos */
+  #cmds{position:absolute;left:1.2vw;top:17vh;width:31vw;border-radius:1.6vh;overflow:hidden;
+        background:linear-gradient(160deg,rgba(60,9,108,.93),rgba(16,0,43,.93));box-shadow:0 0 0 3px #000,0 0 0 5px #c77dff,0 1vh 3vh rgba(0,0,0,.55);
+        transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .4s;transform:translateX(-120%);opacity:0;}
+  #cmds.show{transform:none;opacity:1;}
+  #cmds .hd{display:flex;align-items:center;gap:1vh;padding:1.2vh 1.6vh .8vh;background:linear-gradient(90deg,#7b2cbf,#c77dff);}
+  #cmds .hd b{font-size:3.2vh;line-height:1;}
+  #cmds .hd span{margin-left:auto;font-size:1.7vh;font-weight:700;opacity:.9;}
+  #cmds .sec{padding:.7vh 1.6vh 0;font-size:1.7vh;font-weight:800;letter-spacing:.14em;color:#e0aaff;}
+  #cmds .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6vh;padding:.6vh 1.6vh;}
+  #cmds .c{background:rgba(255,255,255,.1);border-radius:1vh;padding:.45vh .8vh;font-size:2.05vh;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+  #cmds .c i{font-style:normal;margin-right:.35em;}
+  #cmds .ft{margin-top:.6vh;padding:.9vh 1.6vh 1.1vh;background:rgba(0,0,0,.35);font-size:1.9vh;font-weight:700;}
+  #cmds .ft b{color:#ffd43b;}
+  #cmds .bar{height:.5vh;background:#ffd43b;width:100%;transform-origin:left;}
+  #somBtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 4vh 'Baloo 2',sans-serif;padding:2vh 4vh;border-radius:2vh;border:0;
+          background:#9d4edd;color:#fff;box-shadow:0 0 0 4px #000;pointer-events:auto;cursor:pointer;}
   /* Efeitos */
   .pop{position:absolute;left:16vh;top:9vh;font-weight:800;font-size:5vh;color:#b2f2bb;animation:pop 1.8s ease-out forwards;white-space:nowrap;}
   @keyframes pop{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-1vh) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-7vh) scale(1);opacity:0}}
@@ -68,7 +85,24 @@
   </div>
   <div id="chat"></div>
   <div id="lpqr" class="lp"></div>
+  <div id="cmds" class="out">
+    <div class="hd"><b>💬 MANDA NO CHAT!</b><span>de graça 💜</span></div>
+    <div class="sec">REAÇÕES (EMOJI + SOM)</div>
+    <div class="grid">
+      <div class="c"><i>😂</i>!kkk</div><div class="c"><i>😱</i>!susto</div><div class="c"><i>🔥</i>!fogo</div>
+      <div class="c"><i>💜</i>!amor</div><div class="c"><i>🥜</i>!doce</div><div class="c"><i>🏆</i>!gg</div>
+    </div>
+    <div class="sec">SÓ SOM</div>
+    <div class="grid">
+      <div class="c"><i>📯</i>!buzina</div><div class="c"><i>🥁</i>!tss</div><div class="c"><i>🎺</i>!triste</div>
+      <div class="c"><i>🌀</i>!boing</div><div class="c"><i>👏</i>!palmas</div><div class="c"><i>😨</i>!suspense</div>
+      <div class="c"><i>❌</i>!erro</div><div class="c"><i>🦆</i>!pato</div><div class="c"><i>🔨</i>!bonk</div>
+    </div>
+    <div class="ft">💸 Pix com mensagem lida na live: <b>livepix.gg/jumasoca</b></div>
+    <div class="bar" id="cmdbar"></div>
+  </div>
   <div id="fx"></div>
+  <button id="somBtn" class="hide">🔊 Toque pra ativar os sons</button>
   <div id="banner" class="out hide"><span class="tag" id="btag"></span><span class="txt" id="btxt"></span><span class="tm" id="btm"></span></div>
   <div id="mark" class="out hide">📌 MOMENTO MARCADO</div>
   <div id="big" class="out hide"><span class="l1" id="big1"></span><span class="l2" id="big2"></span></div>
@@ -101,6 +135,81 @@
     salvar('jv',valor);salvar('jm',meta);
   }
   render();
+
+  // ---------- Sons (gerados no próprio navegador) ----------
+  var AC=null,somLiberado=false;
+  function ctx(){
+    if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+    if(AC.state==='suspended'){AC.resume().catch(function(){});}
+    return AC;
+  }
+  function checarSom(){
+    var c=ctx();if(!c)return;
+    setTimeout(function(){
+      if(c.state!=='running'&&p.get('som')!=='0'&&p.get('botaosom')==='1')document.getElementById('somBtn').classList.remove('hide');
+      else somLiberado=true;
+    },800);
+  }
+  document.getElementById('somBtn').addEventListener('click',function(){ctx();somLiberado=true;this.classList.add('hide');tocar('caixa');});
+  document.addEventListener('pointerdown',function(){ctx();});
+  var VOL=Math.min(1,Math.max(0,num(p.get('vol'))||0.8));
+  function out(c){var g=c.createGain();g.gain.value=VOL;g.connect(c.destination);return g;}
+  function tom(c,dest,freq,t0,dur,tipo,vol,freqFim){
+    var o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(freq,t0);
+    if(freqFim)o.frequency.exponentialRampToValueAtTime(freqFim,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.4,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+0.05);
+  }
+  function ruido(c,dest,t0,dur,vol,filtro,fFreq){
+    var n=c.sampleRate*dur,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+    var s=c.createBufferSource();s.buffer=b;var g=c.createGain();
+    g.gain.setValueAtTime(vol||0.4,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    if(filtro){var f=c.createBiquadFilter();f.type=filtro;f.frequency.value=fFreq||1000;s.connect(f);f.connect(g);}else s.connect(g);
+    g.connect(dest);s.start(t0);
+  }
+  var SONS={
+    caixa:function(c,o,t){ // cha-ching de venda
+      tom(c,o,1318,t,0.12,'square',0.15);tom(c,o,1760,t+0.08,0.5,'triangle',0.35);tom(c,o,2637,t+0.08,0.45,'sine',0.2);
+      ruido(c,o,t+0.06,0.25,0.25,'highpass',5000);},
+    buzina:function(c,o,t){ // buzina de estádio
+      for(var r=0;r<3;r++){var tt=t+r*0.32,d=r==2?0.9:0.22;
+        [233,277,349].forEach(function(f){tom(c,o,f,tt,d,'sawtooth',0.12);});}},
+    tss:function(c,o,t){ // ba dum tss
+      tom(c,o,180,t,0.18,'sine',0.7,60);tom(c,o,140,t+0.2,0.2,'sine',0.7,50);
+      ruido(c,o,t+0.42,0.6,0.35,'highpass',7000);},
+    triste:function(c,o,t){ // trombone triste: wah wah wah waaah
+      [[293,0],[277,0.45],[261,0.9]].forEach(function(n){tom(c,o,n[0],t+n[1],0.42,'sawtooth',0.18);});
+      var o2=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+      o2.type='sawtooth';o2.frequency.value=246;l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o2.frequency);
+      g.gain.setValueAtTime(0.18,t+1.35);g.gain.exponentialRampToValueAtTime(0.0001,t+2.6);o2.connect(g);g.connect(o);
+      o2.start(t+1.35);l.start(t+1.35);o2.stop(t+2.7);l.stop(t+2.7);},
+    boing:function(c,o,t){
+      var o2=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+      o2.type='sine';o2.frequency.setValueAtTime(120,t);o2.frequency.exponentialRampToValueAtTime(520,t+0.6);
+      l.frequency.value=18;lg.gain.value=40;l.connect(lg);lg.connect(o2.frequency);
+      g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o2.connect(g);g.connect(o);
+      o2.start(t);l.start(t);o2.stop(t+0.75);l.stop(t+0.75);},
+    palmas:function(c,o,t){for(var i=0;i<26;i++)ruido(c,o,t+Math.random()*1.8,0.09,0.35,'bandpass',1200+Math.random()*1500);},
+    suspense:function(c,o,t){ // dun dun duuun
+      tom(c,o,196,t,0.35,'sawtooth',0.25);tom(c,o,185,t+0.45,0.35,'sawtooth',0.25);
+      tom(c,o,174,t+0.9,1.6,'sawtooth',0.28);tom(c,o,87,t+0.9,1.6,'sine',0.4);},
+    erro:function(c,o,t){tom(c,o,180,t,0.28,'square',0.2);tom(c,o,140,t+0.3,0.45,'square',0.2);},
+    vitoria:function(c,o,t){ // fanfarra
+      [[523,0],[659,0.15],[784,0.3],[1046,0.45],[784,0.7],[1046,0.85]].forEach(function(n,i){tom(c,o,n[0],t+n[1],i==5?0.9:0.2,'square',0.15);tom(c,o,n[0]/2,t+n[1],i==5?0.9:0.2,'triangle',0.2);});},
+    grito:function(c,o,t){ // susto
+      tom(c,o,700,t,0.9,'sawtooth',0.18,1500);ruido(c,o,t,0.9,0.3,'bandpass',2500);tom(c,o,60,t,0.4,'sine',0.7,30);},
+    pato:function(c,o,t){for(var i=0;i<2;i++){tom(c,o,520,t+i*0.25,0.16,'sawtooth',0.25,300);}},
+    bonk:function(c,o,t){tom(c,o,900,t,0.12,'square',0.3,200);ruido(c,o,t,0.08,0.4,'lowpass',2000);}
+  };
+  var ultimoSom=0;
+  function tocar(nome,ignorarLimite){
+    if(p.get('som')==='0'||!SONS[nome])return;
+    var agora=Date.now();if(!ignorarLimite&&agora-ultimoSom<6000)return;ultimoSom=agora;
+    var c=ctx();if(!c)return;try{SONS[nome](c,out(c),c.currentTime+0.03);}catch(e){}
+  }
+  checarSom();
+
   // ---------- Efeitos ----------
   var fx=document.getElementById('fx');
   function popVenda(n){var e=document.createElement('div');e.className='pop out';e.textContent='+R$ '+brl(n)+' 🥜';fx.appendChild(e);setTimeout(function(){e.remove();},1900);}
@@ -138,30 +247,55 @@
   }
   function marcar(){var m=document.getElementById('mark');m.classList.remove('hide');setTimeout(function(){m.classList.add('hide');},3000);}
 
+
+  // ---------- Card de comandos ----------
+  // Aparece sozinho a cada ?cmdmin=4 minutos por 25s. !comandos mostra na hora (qualquer um, 1x por minuto).
+  var cmdTimer=null,ultimoCmd=0;
+  function mostrarComandos(seg){
+    var el=document.getElementById('cmds'),bar=document.getElementById('cmdbar');seg=seg||25;
+    clearTimeout(cmdTimer);el.classList.add('show');
+    bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;
+    bar.style.transition='transform '+seg+'s linear';bar.style.transform='scaleX(0)';
+    cmdTimer=setTimeout(function(){el.classList.remove('show');},seg*1000);
+  }
+  if(p.get('comandos')!=='0'){
+    var cmdMin=num(p.get('cmdmin'));if(isNaN(cmdMin)||cmdMin<1)cmdMin=4;
+    setTimeout(function(){mostrarComandos();},20000);
+    setInterval(function(){mostrarComandos();},cmdMin*60000);
+  }
+
   // ---------- Comandos ----------
   // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
-  // Qualquer um:    !kkk !susto !amor !fogo !doce !gg
+  // Qualquer um:    !kkk !susto !amor !fogo !doce !gg  (emoji + som)
+  //                 !buzina !tss !triste !boing !palmas !suspense !erro !grito !pato !bonk (só som)
+  // Sons: 1 a cada 6s pra todo mundo. ?som=0 desliga. ?vol=0.5 volume.
+  // ?botaosom=1 mostra o botão "toque pra ativar os sons" (pra usar num 2º celular no Chrome)
+  //                 !comandos mostra o card com a lista (1x por minuto). ?comandos=0 desliga o card.
   var REACOES={kkk:['😂','🤣','💀'],susto:['😱','👻','😨'],amor:['💜','😍','🥰'],fogo:['🔥','🔥','🥵'],doce:['🥜','🍬','🍭','🥜'],gg:['🏆','👏','🎉']};
   function comando(txt,tags){
     var t=txt.trim();if(t.charAt(0)!=='!')return false;
     var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
-    if(REACOES[c]){chuva(REACOES[c],22);return true;}
+    var SOM_REACAO={kkk:'tss',susto:'grito',amor:'boing',fogo:'buzina',doce:'caixa',gg:'vitoria'};
+    if(c==='comandos'||c==='comando'||c==='cmds'){if(p.get('comandos')!=='0'&&Date.now()-ultimoCmd>60000){ultimoCmd=Date.now();mostrarComandos();}return true;}
+    if(REACOES[c]){chuva(REACOES[c],22);tocar(SOM_REACAO[c]);return true;}
+    if(SONS[c]&&c!=='vitoria'){tocar(c);return true;}
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
-    var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora'];
+    var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora','som'];
     if(conhecidos.indexOf(c)<0)return false;
     if(!ok)return true;
     var n=num(arg),antes=valor;
     if(c==='vendas'||c==='venda'){if(isNaN(n))return true;valor=n;}
-    else if(c==='mais'){if(isNaN(n))return true;valor+=n;popVenda(n);}
+    else if(c==='mais'){if(isNaN(n))return true;valor+=n;popVenda(n);tocar('caixa',true);}
     else if(c==='menos'){if(isNaN(n))return true;valor=Math.max(0,valor-n);}
     else if(c==='meta'){if(isNaN(n))return true;meta=n;}
     else if(c==='desafio'){var d=arg.match(/^(\d+)\s+(.+)$/);if(d)banner('🎯 DESAFIO',d[2],parseInt(d[1],10));else if(arg)banner('🎯 DESAFIO',arg,0,0);return true;}
     else if(c==='aviso'){if(arg)banner('📢 AVISO',arg,0,15);return true;}
     else if(c==='limpar'){clearInterval(bannerTimer);document.getElementById('banner').classList.add('hide');return true;}
     else if(c==='marca'){marcar();return true;}
-    else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);return true;}
+    else if(c==='som'){tocar(arg.toLowerCase(),true);return true;}
+    else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);tocar('vitoria',true);return true;}
     render();
-    if(meta>0&&antes<meta&&valor>=meta)grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']);
+    if(meta>0&&antes<meta&&valor>=meta)(grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']),tocar('vitoria',true));
     return true;
   }
 
@@ -262,7 +396,7 @@
   function lpLayout(){
     var k=window.innerWidth/1920;
     var q=document.getElementById('lpqr'),a=document.getElementById('lpalert');
-    var qs=(num(p.get('qrs'))||2.8)*k, as=(num(p.get('as'))||1)*k;
+    var qs=(num(p.get('qrs'))||3.4)*k, as=(num(p.get('as'))||0.8)*k;
     var pos=(p.get('qrpos')||'br').toLowerCase(), m=14*k;
     q.style.left=q.style.right=q.style.top=q.style.bottom='auto';
     var v=pos.charAt(0)==='t'?'top':'bottom', h=pos.charAt(1)==='l'?'left':'right';
@@ -273,9 +407,9 @@
     if(fr&&p.get('qrcrop')!=='0'){fr.style.left=(-352-(num(p.get('qrx'))||0))+'px';fr.style.top=(-246-(num(p.get('qry'))||0))+'px';}
     q.style[v]=vm+'px'; q.style[h]=m+'px';
     q.style.transformOrigin=v+' '+h; q.style.transform='scale('+qs+')';
-    a.style.top=(120*k)+'px';
-    if((p.get('apos')||'centro')==='direita'){a.style.right=m+'px';a.style.left='auto';a.style.transformOrigin='top right';}
-    else{a.style.left=(960*k-400*as)+'px';a.style.transformOrigin='top left';}
+    var ap=(p.get('apos')||'direita');
+    if(ap==='centro'){a.style.top=(120*k)+'px';a.style.left=(960*k-400*as)+'px';a.style.right='auto';a.style.transformOrigin='top left';}
+    else{a.style.top=(150*k)+'px';a.style.right=(0)+'px';a.style.left='auto';a.style.transformOrigin='top right';}
     a.style.transform='scale('+as+')';
   }
   if(p.get('qrcrop')==='0'){var st=document.createElement('style');st.textContent='#lpqr{width:800px!important;height:600px!important}#lpqr iframe{position:static!important}';document.head.appendChild(st);}
@@ -289,6 +423,7 @@
     mostrarClima(27,2,true);
     add('jumasoca','Oiii');add('fulano','quero uma paçoquinha!');add('ciclana','tem Fini de dentadura?');
     comando('!vendas 190','badges=broadcaster/1');comando('!meta 200','badges=broadcaster/1');
+    if(p.get('cmd')==='1')mostrarComandos(60);
     if(p.get('fx')==='1'){comando('!mais 15','badges=broadcaster/1');comando('!desafio 30 vender 10 paçocas','badges=moderator/1');comando('!kkk','badges=');comando('!vendas 9999','badges=');}
   }
 </script>
