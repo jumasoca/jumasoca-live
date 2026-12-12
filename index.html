@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jumasoca overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;width:100vw;height:100vh;}
+  body{font-family:'Baloo 2',Roboto,'Segoe UI',Arial,sans-serif;color:#fff;}
+  .out{text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000;}
+  .box{background:rgba(10,6,20,.55);border-radius:1vh;padding:.2vh 1vh;box-shadow:0 0 0 2px rgba(0,0,0,.35);}
+
+  /* Dinheiro */
+  #money{position:absolute;top:1.6vh;left:1.2vw;display:flex;align-items:center;gap:1vh;font-weight:800;line-height:1;}
+  #money .rs{font-size:3.6vh;color:#e0c3ff;}
+  #money .val{font-size:4.6vh;}
+  #meta{position:absolute;top:8vh;left:1.2vw;width:15vw;font-weight:800;font-size:1.9vh;line-height:1.1;}
+  #meta .bar{height:1vh;background:rgba(255,255,255,.25);border-radius:1vh;overflow:hidden;margin-top:.4vh;box-shadow:0 0 0 2px #000;}
+  #meta .fill{height:100%;background:linear-gradient(90deg,#9d4edd,#e0aaff);width:0;transition:width .6s;}
+
+  /* Direita: clima + data/hora */
+  #right{position:absolute;top:1.6vh;right:1.2vw;display:flex;flex-direction:column;align-items:flex-end;gap:.8vh;font-weight:800;line-height:1;}
+  #weather{display:flex;align-items:center;gap:.8vh;font-size:4.2vh;}
+  #weather svg{width:5vh;height:5vh;}
+  #dt{text-align:right;font-size:3.8vh;line-height:1.02;padding:.5vh 1vh;}
+
+  /* Chat */
+  #chat{position:absolute;left:1vw;bottom:2vh;width:27vw;display:flex;flex-direction:column;gap:.25vh;
+        padding:.8vh 1vh;border-radius:1vh;background:linear-gradient(90deg,rgba(10,6,20,.55),rgba(10,6,20,.15));}
+  #chat:empty{display:none;}
+  .msg{font-size:2.1vh;font-weight:600;line-height:1.2;word-wrap:break-word;transition:opacity .8s;}
+  .msg .tw{display:inline-block;vertical-align:-.2em;width:1.05em;height:1.05em;margin-right:.3em;}
+  .msg .name{font-weight:800;margin-right:.1em;}
+  .hide{display:none!important;}
+  /* LivePix (iframes) */
+  .lp{position:absolute;width:800px;height:600px;pointer-events:none;}
+  .lp iframe{width:800px;height:600px;border:0;background:transparent;display:block;}
+</style>
+</head>
+<body>
+  <div id="money" class="box out"><span class="rs">R$</span><span class="val" id="val">0,00</span></div>
+  <div id="meta" class="out hide"><span id="metatxt"></span><div class="bar"><div class="fill" id="fill"></div></div></div>
+  <div id="right">
+    <div id="weather" class="box out hide"><span id="wicon"></span><span id="wtemp"></span></div>
+    <div id="dt" class="box out"></div>
+  </div>
+  <div id="chat"></div>
+  <div id="lpqr" class="lp"></div>
+  <div id="lpalert" class="lp"></div>
+<script>
+  /* Parâmetros no link:
+     ?v=35         valor inicial (senão usa o último salvo)
+     ?meta=200     meta inicial
+     ?clima=0      esconde o clima      ?relogio=0  esconde data/hora
+     ?chat=0       esconde o chat       ?canal=xxx  outro canal
+     Comandos no chat (dono do canal ou moderador):
+     !vendas 50  !mais 15  !menos 5  !meta 200 (!meta 0 esconde)          */
+  var p=new URLSearchParams(location.search);
+  function ler(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function salvar(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function num(t){if(t==null)return NaN;t=String(t).replace(/[^0-9,.\-]/g,'');if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');return parseFloat(t);}
+  function brl(n){return n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+
+  // ---------- Dinheiro + meta ----------
+  var valor=num(p.get('v'));if(isNaN(valor))valor=num(ler('jv'));if(isNaN(valor))valor=0;
+  var meta=num(p.get('meta'));if(isNaN(meta))meta=num(ler('jm'));if(isNaN(meta))meta=0;
+  function render(){
+    document.getElementById('val').textContent=brl(valor);
+    var m=document.getElementById('meta');
+    if(meta>0){
+      m.classList.remove('hide');
+      document.getElementById('metatxt').textContent='Meta: R$ '+brl(meta);
+      document.getElementById('fill').style.width=Math.min(100,valor/meta*100)+'%';
+    } else m.classList.add('hide');
+    salvar('jv',valor);salvar('jm',meta);
+  }
+  render();
+  function comando(txt,tags){
+    var m=txt.trim().match(/^!(vendas|venda|mais|menos|meta)\s+(.+)$/i);
+    if(!m)return false;
+    var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
+    if(!ok)return true;
+    var n=num(m[2]);if(isNaN(n))return true;
+    var c=m[1].toLowerCase();
+    if(c==='vendas'||c==='venda')valor=n;else if(c==='mais')valor+=n;else if(c==='menos')valor=Math.max(0,valor-n);else if(c==='meta')meta=n;
+    render();return true;
+  }
+
+  // ---------- Data e hora (24h, Brasília) ----------
+  var dt=document.getElementById('dt');
+  if(p.get('relogio')==='0')dt.classList.add('hide');
+  function pad(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+    dt.innerHTML=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'<br>'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  tick();setInterval(tick,1000);
+
+  // ---------- Clima (Open-Meteo, sem chave) ----------
+  var ICONS={
+    sol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd43b" stroke="#000" stroke-width="1.2"/><g stroke="#ffd43b" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>',
+    lua:'<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z" fill="#fff3bf" stroke="#000" stroke-width="1.2"/></svg>',
+    nuvem:'<svg viewBox="0 0 24 24"><path d="M7 19h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.6 11 4 4 0 0 0 7 19z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>',
+    chuva:'<svg viewBox="0 0 24 24"><path d="M7 15h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.6 7 4 4 0 0 0 7 15z" fill="#dee2e6" stroke="#000" stroke-width="1.2"/><g stroke="#4dabf7" stroke-width="2" stroke-linecap="round"><path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/></g></svg>',
+    raio:'<svg viewBox="0 0 24 24"><path d="M7 14h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.6 6 4 4 0 0 0 7 14z" fill="#adb5bd" stroke="#000" stroke-width="1.2"/><path d="M12.5 14l-3 5h3l-1.5 4 4.5-6h-3l1.5-3z" fill="#ffd43b" stroke="#000" stroke-width=".8"/></svg>'
+  };
+  function icone(code,dia){
+    if(code>=95)return ICONS.raio;
+    if(code>=51)return ICONS.chuva;
+    if(code>=2)return ICONS.nuvem;
+    return dia?ICONS.sol:ICONS.lua;
+  }
+  function mostrarClima(t,code,dia){
+    document.getElementById('wicon').innerHTML=icone(code,dia);
+    document.getElementById('wtemp').textContent=Math.round(t)+'°';
+    document.getElementById('weather').classList.remove('hide');
+  }
+  function clima(){
+    // Padrão: Águas Claras (DF). Troque com ?lat=..&lon=..
+    var lat=p.get('lat')||'-15.84',lon=p.get('lon')||'-48.03';
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code,is_day&timezone=America%2FSao_Paulo')
+      .then(function(r){return r.json();})
+      .then(function(j){var c=j.current;mostrarClima(c.temperature_2m,c.weather_code,c.is_day===1);})
+      .catch(function(){});
+  }
+  if(p.get('clima')!=='0'){clima();setInterval(clima,10*60*1000);}
+
+  // ---------- Chat da Twitch (leitura anônima) ----------
+  var chat=document.getElementById('chat');
+  var TW='<svg class="tw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="4" fill="#9146ff" stroke="#000" stroke-width="1"/><path fill="#fff" d="M7 5l-1.5 3v10h4v2h2l2-2h3l3.5-3.5V5zm10 9l-2 2h-3l-2 2v-2H7.5V6.5H17z"/><path fill="#fff" d="M14 8.5h1.5v4H14zm-4 0h1.5v4H10z"/></svg>';
+  var CORES=['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#da77f2','#ffa94d','#3bc9db','#f783ac'];
+  function corDe(nome){var h=0;for(var i=0;i<nome.length;i++)h=(h*31+nome.charCodeAt(i))>>>0;return CORES[h%CORES.length];}
+  function add(name,text,cor){
+    var el=document.createElement('div');el.className='msg out';
+    el.innerHTML=TW;
+    var n=document.createElement('span');n.className='name';n.style.color=cor||corDe(name);n.textContent=name+':';el.appendChild(n);
+    el.appendChild(document.createTextNode(' '+text));
+    chat.appendChild(el);
+    while(chat.children.length>8)chat.removeChild(chat.firstChild);
+    setTimeout(function(){el.style.opacity=0;setTimeout(function(){el.remove();},900);},60000);
+  }
+  if(p.get('chat')==='0')chat.classList.add('hide');
+  else{
+    var canal=(p.get('canal')||'jumasoca').toLowerCase();
+    (function conectar(){
+      var ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+      ws.onopen=function(){ws.send('CAP REQ :twitch.tv/tags');ws.send('PASS SCHMOOPIIE');ws.send('NICK justinfan'+Math.floor(10000+Math.random()*80000));ws.send('JOIN #'+canal);};
+      ws.onmessage=function(e){
+        e.data.split('\r\n').forEach(function(l){
+          if(!l)return;
+          if(l.indexOf('PING')===0){ws.send('PONG :tmi.twitch.tv');return;}
+          var m=l.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
+          if(!m)return;
+          var name=m[2],cor=null;
+          if(m[1]){
+            var t=m[1].match(/display-name=([^;]*)/);if(t&&t[1])name=t[1];
+            var c=m[1].match(/(?:^|;)color=(#[0-9A-Fa-f]{6})/);if(c)cor=c[1];
+          }
+          var txt=m[3].replace(/^\u0001ACTION (.*)\u0001$/,'$1');
+          if(comando(txt,m[1]))return;
+          add(name,txt,cor);
+        });
+      };
+      ws.onclose=function(){setTimeout(conectar,3000);};
+    })();
+  }
+
+
+  // ---------- LivePix: QR Code + Alertas ----------
+  // ?livepix=0 desliga tudo | ?qr=0 só o QR | ?alertas=0 só os alertas
+  // ?qrs=0.45 tamanho do QR | ?qrpos=br|bl|tr|tl (canto) | ?as=1 tamanho do alerta | ?apos=centro|direita
+  var LP_QR=p.get('qrid')||'6c83dd60-e768-4925-a619-67282929b53e';
+  var LP_ALERT=p.get('alertid')||'1c0e203e-81cb-4373-8f31-efc0e474050c';
+  function lpFrame(box,id){
+    if(p.get('teste')==='1'){box.style.background='rgba(255,0,200,.35)';box.style.outline='3px dashed #fff';return;}
+    var f=document.createElement('iframe');
+    f.src='https://widget.livepix.gg/embed/'+id;
+    f.setAttribute('allow','autoplay; encrypted-media');
+    f.setAttribute('allowtransparency','true');
+    f.setAttribute('scrolling','no');
+    box.appendChild(f);
+  }
+  function lpLayout(){
+    var k=window.innerWidth/1920;
+    var q=document.getElementById('lpqr'),a=document.getElementById('lpalert');
+    var qs=(num(p.get('qrs'))||0.45)*k, as=(num(p.get('as'))||1)*k;
+    var pos=(p.get('qrpos')||'br').toLowerCase(), m=20*k;
+    q.style.left=q.style.right=q.style.top=q.style.bottom='auto';
+    var v=pos.charAt(0)==='t'?'top':'bottom', h=pos.charAt(1)==='l'?'left':'right';
+    q.style[v]=(v==='top'?190*k:m)+'px'; q.style[h]=m+'px';
+    q.style.transformOrigin=v+' '+h; q.style.transform='scale('+qs+')';
+    a.style.top=(120*k)+'px';
+    if((p.get('apos')||'centro')==='direita'){a.style.right=m+'px';a.style.left='auto';a.style.transformOrigin='top right';}
+    else{a.style.left=(960*k-400*as)+'px';a.style.transformOrigin='top left';}
+    a.style.transform='scale('+as+')';
+  }
+  if(p.get('livepix')!=='0'){
+    if(p.get('qr')!=='0')lpFrame(document.getElementById('lpqr'),LP_QR);else document.getElementById('lpqr').classList.add('hide');
+    if(p.get('alertas')!=='0')lpFrame(document.getElementById('lpalert'),LP_ALERT);else document.getElementById('lpalert').classList.add('hide');
+    lpLayout();window.addEventListener('resize',lpLayout);
+  } else {document.getElementById('lpqr').classList.add('hide');document.getElementById('lpalert').classList.add('hide');}
+
+  if(p.get('teste')==='1'){
+    mostrarClima(27,2,true);
+    add('jumasoca','Oiii');add('fulano','quero um brigadeiro!');add('ciclana','quanto tá o bolo de pote?');
+    comando('!vendas 65','badges=broadcaster/1');comando('!meta 200','badges=broadcaster/1');
+  }
+</script>
+</body>
+</html>
