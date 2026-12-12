@@ -248,6 +248,7 @@
   var ultimaFig=0;
   function figurinha(nome,forcar){
     if((!FIG[nome]&&!FIGIMG[nome])||p.get('figurinhas')==='0')return;
+    if(!FIGIMG[nome]&&p.get('figtexto')!=='1')return; // figurinhas de texto desligadas (?figtexto=1 liga)
     var agora=Date.now();if(!forcar&&agora-ultimaFig<2500)return;ultimaFig=agora;
     if(FIGIMG[nome]){
       var e2=document.createElement('div');e2.className='figimg';
