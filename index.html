@@ -34,9 +34,29 @@
   .msg .tw{display:inline-block;vertical-align:-.2em;width:1.05em;height:1.05em;margin-right:.3em;}
   .msg .name{font-weight:800;margin-right:.1em;}
   .hide{display:none!important;}
+  /* Efeitos */
+  .pop{position:absolute;left:16vh;top:9vh;font-weight:800;font-size:5vh;color:#b2f2bb;animation:pop 1.8s ease-out forwards;white-space:nowrap;}
+  @keyframes pop{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-1vh) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-7vh) scale(1);opacity:0}}
+  .rain{position:absolute;top:-8vh;font-size:6vh;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(118vh) rotate(var(--r));}}
+  #banner{position:absolute;left:50%;top:13vh;transform:translateX(-50%);max-width:70vw;text-align:center;font-weight:800;
+          padding:1vh 2.2vh;border-radius:1.2vh;background:linear-gradient(90deg,#5a189a,#9d4edd);box-shadow:0 0 0 3px #000,0 .6vh 2vh rgba(0,0,0,.5);}
+  #banner .tag{display:block;font-size:2vh;letter-spacing:.15em;color:#e0aaff;}
+  #banner .txt{display:block;font-size:4vh;line-height:1.1;}
+  #banner .tm{display:block;font-size:3.4vh;color:#ffd43b;}
+  .bannerIn{animation:bin .5s ease-out;}
+  @keyframes bin{from{transform:translate(-50%,-4vh);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+  #mark{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);font-weight:800;font-size:3vh;padding:.6vh 1.6vh;border-radius:1vh;
+        background:#ff00c8;color:#fff;box-shadow:0 0 0 3px #000;}
+  #big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;text-align:center;pointer-events:none;}
+  #big .l1{font-size:11vh;color:#ffd43b;animation:boom 3.5s ease-out forwards;}
+  #big .l2{font-size:5vh;animation:boom 3.5s ease-out forwards;}
+  @keyframes boom{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.15);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
   /* LivePix (iframes) */
   .lp{position:absolute;width:800px;height:600px;pointer-events:none;}
   .lp iframe{width:800px;height:600px;border:0;background:transparent;display:block;}
+  #lpqr{width:96px;height:108px;overflow:hidden;}
+  #lpqr iframe{position:absolute;left:-352px;top:-246px;}
 </style>
 </head>
 <body>
@@ -48,6 +68,10 @@
   </div>
   <div id="chat"></div>
   <div id="lpqr" class="lp"></div>
+  <div id="fx"></div>
+  <div id="banner" class="out hide"><span class="tag" id="btag"></span><span class="txt" id="btxt"></span><span class="tm" id="btm"></span></div>
+  <div id="mark" class="out hide">📌 MOMENTO MARCADO</div>
+  <div id="big" class="out hide"><span class="l1" id="big1"></span><span class="l2" id="big2"></span></div>
   <div id="lpalert" class="lp"></div>
 <script>
   /* Parâmetros no link:
@@ -77,15 +101,68 @@
     salvar('jv',valor);salvar('jm',meta);
   }
   render();
+  // ---------- Efeitos ----------
+  var fx=document.getElementById('fx');
+  function popVenda(n){var e=document.createElement('div');e.className='pop out';e.textContent='+R$ '+brl(n)+' 🥜';fx.appendChild(e);setTimeout(function(){e.remove();},1900);}
+  var ultimaChuva=0;
+  function chuva(emojis,qtd){
+    var agora=Date.now();if(agora-ultimaChuva<8000)return;ultimaChuva=agora;
+    for(var i=0;i<qtd;i++){(function(i){
+      var e=document.createElement('div');e.className='rain';e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left=(Math.random()*95)+'vw';e.style.setProperty('--r',(Math.random()*720-360)+'deg');
+      e.style.animationDuration=(2.5+Math.random()*2)+'s';e.style.animationDelay=(Math.random()*1.2)+'s';
+      fx.appendChild(e);setTimeout(function(){e.remove();},6000);
+    })(i);}
+  }
+  function grande(l1,l2,emojis){
+    var b=document.getElementById('big');
+    document.getElementById('big1').textContent=l1;document.getElementById('big2').textContent=l2||'';
+    b.classList.remove('hide');var c1=b.cloneNode(true);b.parentNode.replaceChild(c1,b);
+    setTimeout(function(){document.getElementById('big').classList.add('hide');},3600);
+    if(emojis){ultimaChuva=0;chuva(emojis,40);}
+  }
+  var bannerTimer=null,bannerFim=0;
+  function banner(tag,txt,minutos,segundosVisivel){
+    var b=document.getElementById('banner');clearInterval(bannerTimer);
+    document.getElementById('btag').textContent=tag;document.getElementById('btxt').textContent=txt;
+    var tm=document.getElementById('btm');tm.textContent='';
+    b.classList.remove('hide');b.classList.remove('bannerIn');void b.offsetWidth;b.classList.add('bannerIn');
+    if(minutos>0){
+      bannerFim=Date.now()+minutos*60000;
+      bannerTimer=setInterval(function(){
+        var r=Math.max(0,Math.round((bannerFim-Date.now())/1000));
+        tm.textContent='⏱ '+pad(Math.floor(r/60))+':'+pad(r%60);
+        if(r<=0){clearInterval(bannerTimer);tm.textContent='⏰ ACABOU O TEMPO!';setTimeout(function(){b.classList.add('hide');},8000);}
+      },250);
+    } else if(segundosVisivel){bannerTimer=setTimeout(function(){b.classList.add('hide');},segundosVisivel*1000);}
+  }
+  function marcar(){var m=document.getElementById('mark');m.classList.remove('hide');setTimeout(function(){m.classList.add('hide');},3000);}
+
+  // ---------- Comandos ----------
+  // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
+  // Qualquer um:    !kkk !susto !amor !fogo !doce !gg
+  var REACOES={kkk:['😂','🤣','💀'],susto:['😱','👻','😨'],amor:['💜','😍','🥰'],fogo:['🔥','🔥','🥵'],doce:['🥜','🍬','🍭','🥜'],gg:['🏆','👏','🎉']};
   function comando(txt,tags){
-    var m=txt.trim().match(/^!(vendas|venda|mais|menos|meta)\s+(.+)$/i);
-    if(!m)return false;
+    var t=txt.trim();if(t.charAt(0)!=='!')return false;
+    var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
+    if(REACOES[c]){chuva(REACOES[c],22);return true;}
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
+    var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora'];
+    if(conhecidos.indexOf(c)<0)return false;
     if(!ok)return true;
-    var n=num(m[2]);if(isNaN(n))return true;
-    var c=m[1].toLowerCase();
-    if(c==='vendas'||c==='venda')valor=n;else if(c==='mais')valor+=n;else if(c==='menos')valor=Math.max(0,valor-n);else if(c==='meta')meta=n;
-    render();return true;
+    var n=num(arg),antes=valor;
+    if(c==='vendas'||c==='venda'){if(isNaN(n))return true;valor=n;}
+    else if(c==='mais'){if(isNaN(n))return true;valor+=n;popVenda(n);}
+    else if(c==='menos'){if(isNaN(n))return true;valor=Math.max(0,valor-n);}
+    else if(c==='meta'){if(isNaN(n))return true;meta=n;}
+    else if(c==='desafio'){var d=arg.match(/^(\d+)\s+(.+)$/);if(d)banner('🎯 DESAFIO',d[2],parseInt(d[1],10));else if(arg)banner('🎯 DESAFIO',arg,0,0);return true;}
+    else if(c==='aviso'){if(arg)banner('📢 AVISO',arg,0,15);return true;}
+    else if(c==='limpar'){clearInterval(bannerTimer);document.getElementById('banner').classList.add('hide');return true;}
+    else if(c==='marca'){marcar();return true;}
+    else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);return true;}
+    render();
+    if(meta>0&&antes<meta&&valor>=meta)grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']);
+    return true;
   }
 
   // ---------- Data e hora (24h, Brasília) ----------
@@ -170,7 +247,7 @@
 
   // ---------- LivePix: QR Code + Alertas ----------
   // ?livepix=0 desliga tudo | ?qr=0 só o QR | ?alertas=0 só os alertas
-  // ?qrs=0.45 tamanho do QR | ?qrpos=br|bl|tr|tl (canto) | ?as=1 tamanho do alerta | ?apos=centro|direita
+  // ?qrs=2.8 tamanho do QR | ?qrpos=br|bl|tr|tl (canto) | ?as=1 tamanho do alerta | ?apos=centro|direita
   var LP_QR=p.get('qrid')||'6c83dd60-e768-4925-a619-67282929b53e';
   var LP_ALERT=p.get('alertid')||'1c0e203e-81cb-4373-8f31-efc0e474050c';
   function lpFrame(box,id){
@@ -185,17 +262,23 @@
   function lpLayout(){
     var k=window.innerWidth/1920;
     var q=document.getElementById('lpqr'),a=document.getElementById('lpalert');
-    var qs=(num(p.get('qrs'))||0.45)*k, as=(num(p.get('as'))||1)*k;
-    var pos=(p.get('qrpos')||'br').toLowerCase(), m=20*k;
+    var qs=(num(p.get('qrs'))||2.8)*k, as=(num(p.get('as'))||1)*k;
+    var pos=(p.get('qrpos')||'br').toLowerCase(), m=14*k;
     q.style.left=q.style.right=q.style.top=q.style.bottom='auto';
     var v=pos.charAt(0)==='t'?'top':'bottom', h=pos.charAt(1)==='l'?'left':'right';
-    q.style[v]=(v==='top'?190*k:m)+'px'; q.style[h]=m+'px';
+    // embaixo à direita: sobe um pouco pra não ficar atrás do selo do Netlify
+    var vm=v==='top'?190*k:(pos==='bl'?250*k:m);
+    // ajuste fino do recorte: ?qrx=5 (move o conteúdo pra esquerda) ?qry=5 (pra cima)
+    var fr=q.querySelector('iframe');
+    if(fr&&p.get('qrcrop')!=='0'){fr.style.left=(-352-(num(p.get('qrx'))||0))+'px';fr.style.top=(-246-(num(p.get('qry'))||0))+'px';}
+    q.style[v]=vm+'px'; q.style[h]=m+'px';
     q.style.transformOrigin=v+' '+h; q.style.transform='scale('+qs+')';
     a.style.top=(120*k)+'px';
     if((p.get('apos')||'centro')==='direita'){a.style.right=m+'px';a.style.left='auto';a.style.transformOrigin='top right';}
     else{a.style.left=(960*k-400*as)+'px';a.style.transformOrigin='top left';}
     a.style.transform='scale('+as+')';
   }
+  if(p.get('qrcrop')==='0'){var st=document.createElement('style');st.textContent='#lpqr{width:800px!important;height:600px!important}#lpqr iframe{position:static!important}';document.head.appendChild(st);}
   if(p.get('livepix')!=='0'){
     if(p.get('qr')!=='0')lpFrame(document.getElementById('lpqr'),LP_QR);else document.getElementById('lpqr').classList.add('hide');
     if(p.get('alertas')!=='0')lpFrame(document.getElementById('lpalert'),LP_ALERT);else document.getElementById('lpalert').classList.add('hide');
@@ -204,8 +287,9 @@
 
   if(p.get('teste')==='1'){
     mostrarClima(27,2,true);
-    add('jumasoca','Oiii');add('fulano','quero um brigadeiro!');add('ciclana','quanto tá o bolo de pote?');
-    comando('!vendas 65','badges=broadcaster/1');comando('!meta 200','badges=broadcaster/1');
+    add('jumasoca','Oiii');add('fulano','quero uma paçoquinha!');add('ciclana','tem Fini de dentadura?');
+    comando('!vendas 190','badges=broadcaster/1');comando('!meta 200','badges=broadcaster/1');
+    if(p.get('fx')==='1'){comando('!mais 15','badges=broadcaster/1');comando('!desafio 30 vender 10 paçocas','badges=moderator/1');comando('!kkk','badges=');comando('!vendas 9999','badges=');}
   }
 </script>
 </body>
