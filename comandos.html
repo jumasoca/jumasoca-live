@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#240046"><title>jumasoca – comandos do chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% 0,#5a189a,#10002b 70%) fixed;color:#fff;font-family:'Baloo 2',Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{margin:0;font-size:30px;text-align:center}
+.sub{text-align:center;opacity:.9;margin:4px 0 14px;font-size:16px}
+.how{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;margin-bottom:12px}
+.how b{color:#ffd43b}
+.sec{margin:16px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.14em;color:#e0aaff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
+.c{background:rgba(255,255,255,.1);border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;flex-direction:column;gap:6px}
+.c .top{display:flex;align-items:center;gap:8px}
+.c .e{font-size:26px;line-height:1}.c .n{font-weight:800;font-size:18px}
+.c img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #fff}
+.c .bt{display:flex;gap:6px}
+.c button{flex:1;border:0;border-radius:10px;padding:7px 4px;font:800 14px 'Baloo 2',sans-serif;color:#fff;background:#7b2cbf;cursor:pointer}
+.c button.cp{background:rgba(255,255,255,.18)}
+.c button.on{background:#ffd43b;color:#10002b}
+.pix{display:block;text-align:center;margin-top:18px;padding:14px;border-radius:16px;background:linear-gradient(90deg,#7b2cbf,#c77dff);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+footer{text-align:center;opacity:.7;font-size:13px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#ffd43b;color:#10002b;font-weight:800;padding:8px 16px;border-radius:12px;opacity:0;transition:.3s}
+#toast.v{opacity:1}
+</style></head><body><div class="wrap">
+<h1>💬 Comandos da live jumasoca</h1>
+<div class="sub">Marcos & Jully vendendo paçoca ao vivo 🥜🇨🇦</div>
+<div class="how">Digite o comando no <b>chat da Twitch</b> e o som toca <b>AO VIVO na rua</b>! 🔊<br>
+Aqui você pode <b>▶ ouvir</b> antes (só você escuta) e <b>📋 copiar</b> pra colar no chat. É de graça! 😂</div>
+<div class="sec">REAÇÕES</div><div class="grid" id="g1"></div>
+<div class="sec">MEMES</div><div class="grid" id="g2"></div>
+<a class="pix" href="https://livepix.gg/jumasoca" target="_blank" rel="noopener">💸 Manda um Pix com mensagem (lida ao vivo!)</a>
+<footer>twitch.tv/jumasoca · @jumasoca</footer></div>
+<div id="toast"></div>
+<script>
+var REACOES={kkk:['😂','kiko'],susto:['😱','grito'],amor:['💜','delicia'],fogo:['🔥','uepa'],doce:['🥜','pix'],gg:['🏆','acertou']};
+var SONS={pix:'💸',kiko:'🤣',calma:'😳',cavalo:'🐴',rapaz:'🎤',errou:'❌',acertou:'🎯',uepa:'🙌',tome:'👊',eita:'😮',claudia:'🙄',rica:'🤑',laele:'🙈',tabaco:'🚬',marilene:'🍷',lula:'🤪',bolsonaro:'☕',irra:'🐭',faustao:'🔥',nazare:'🚶',mae:'🏠',alegria:'🎶',dinheiro:'💸',ohmygod:'🇺🇸',jaula:'💪',arrogante:'⚽',maconheiro:'🌿'};
+var FIGIMG={bolsonaro:'img/bolsonaro.jpg',amor:'img/amor.jpg',lula:'img/lula.gif',cavalo:'img/cavalo.gif',uepa:'img/uepa.gif',kiko:'img/kiko.jpg',maconheiro:'img/maconheiro.jpg',calma:'img/calma.gif',rapaz:'img/rapaz.gif',tabaco:'img/tabaco.gif'};
+var atual=null,btAtual=null;
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('v');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('v')},1600);}
+function card(g,emoji,cmd,arq){
+  var d=document.createElement('div');d.className='c';
+  var img=FIGIMG[cmd]?'<img loading="lazy" src="'+FIGIMG[cmd]+'" alt="">':'';
+  d.innerHTML='<div class="top"><span class="e">'+emoji+'</span><span class="n">!'+cmd+'</span></div>'+img+'<div class="bt"><button class="pl">▶ ouvir</button><button class="cp">📋 copiar</button></div>';
+  var pl=d.querySelector('.pl');
+  pl.onclick=function(){
+    if(atual){atual.pause();if(btAtual){btAtual.classList.remove('on');btAtual.textContent='▶ ouvir';}}
+    if(btAtual===pl){atual=null;btAtual=null;return;}
+    var a=new Audio('sons/'+arq+'.mp3');atual=a;btAtual=pl;pl.classList.add('on');pl.textContent='■ parar';
+    a.onended=function(){pl.classList.remove('on');pl.textContent='▶ ouvir';if(btAtual===pl){btAtual=null;atual=null;}};a.play();
+  };
+  d.querySelector('.cp').onclick=function(){
+    var t='!'+cmd;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(t+' copiado! Cola no chat 😉');},function(){prompt('Copie o comando:',t);});
+  };
+  document.getElementById(g).appendChild(d);
+}
+Object.keys(REACOES).forEach(function(k){card('g1',REACOES[k][0],k,REACOES[k][1]);});
+Object.keys(SONS).forEach(function(k){card('g2',SONS[k],k,k);});
+</script></body></html>
