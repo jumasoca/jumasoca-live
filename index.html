@@ -242,7 +242,8 @@
     rica:['EU SOU','RICA! 🤑'],claudia:['ahã CLÁUDIA,','SENTA LÁ'],grito:['AAAAAHH!',''],laele:['LÁ ELE!',''],tabaco:['UM TABACO','BEM MASSA'],
     marilene:['OLÁ','MARILENE!'],lula:['SE É LOUCO,','COMPENSA NÃO'],bolsonaro:['SÓ VOU TOMAR','UM CAFÉ ☕']};
   // Imagens: coloque o arquivo em img/ e registre aqui (nome do comando -> arquivo)
-  var FIGIMG={bolsonaro:'img/bolsonaro.jpg',suco:'img/suco.jpg'};
+  var FIGIMG={bolsonaro:'img/bolsonaro.jpg',suco:'img/suco.jpg',lula:'img/lula.gif'};
+  Object.keys(FIGIMG).forEach(function(k){var im=new Image();im.src=FIGIMG[k];});
   var CORES_FIG=['#ff2e88','#7b2cbf','#00b4d8','#ff6d00','#2b9348'];
   var ultimaFig=0;
   function figurinha(nome,forcar){
@@ -253,7 +254,7 @@
       e2.innerHTML='<img alt="">';e2.querySelector('img').src=FIGIMG[nome];
       e2.style.setProperty('--r',(Math.random()*10-5)+'deg');
       e2.style.left=(38+Math.random()*14)+'vw';e2.style.top=(18+Math.random()*8)+'vh';
-      fx.appendChild(e2);setTimeout(function(){e2.remove();},3100);return;
+      var dur=/\.gif$/.test(FIGIMG[nome])?4600:3100;e2.style.animationDuration=(dur/1000)+'s';fx.appendChild(e2);setTimeout(function(){e2.remove();},dur);return;
     }
     var e=document.createElement('div');e.className='fig';
     var cor=CORES_FIG[Math.floor(Math.random()*CORES_FIG.length)],pts=[],n=18;
