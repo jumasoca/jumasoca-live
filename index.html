@@ -34,6 +34,10 @@
   .msg .tw{display:inline-block;vertical-align:-.2em;width:1.05em;height:1.05em;margin-right:.3em;}
   .msg .name{font-weight:800;margin-right:.1em;}
   .hide{display:none!important;}
+  #myqr{position:absolute;right:.8vw;bottom:1.4vh;width:15vh;padding:.9vh;background:#fff;border-radius:1.3vh;box-shadow:0 0 0 3px #000,0 .5vh 1.5vh rgba(0,0,0,.45);text-align:center;font-weight:800;line-height:1.1;}
+  #myqr svg{display:block;width:100%;height:auto;margin:.6vh 0;}
+  #myqr .t1{font-size:1.55vh;color:#5a189a;}
+  #myqr .t2{font-size:1.45vh;color:#3c096c;}
   /* Card de comandos */
   #cmds{position:absolute;left:1.2vw;top:17vh;width:31vw;border-radius:1.6vh;overflow:hidden;
         background:linear-gradient(160deg,rgba(60,9,108,.93),rgba(16,0,43,.93));box-shadow:0 0 0 3px #000,0 0 0 5px #c77dff,0 1vh 3vh rgba(0,0,0,.55);
@@ -44,7 +48,7 @@
   #cmds .hd span{margin-left:auto;font-size:1.7vh;font-weight:700;opacity:.9;}
   #cmds .sec{padding:.7vh 1.6vh 0;font-size:1.7vh;font-weight:800;letter-spacing:.14em;color:#e0aaff;}
   #cmds .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6vh;padding:.6vh 1.6vh;}
-  #cmds .c{background:rgba(255,255,255,.1);border-radius:1vh;padding:.45vh .8vh;font-size:2.05vh;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+  #cmds .c{background:rgba(255,255,255,.1);border-radius:1vh;padding:.4vh .8vh;font-size:1.95vh;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
   #cmds .c i{font-style:normal;margin-right:.35em;}
   #cmds .ft{margin-top:.6vh;padding:.9vh 1.6vh 1.1vh;background:rgba(0,0,0,.35);font-size:1.9vh;font-weight:700;}
   #cmds .ft b{color:#ffd43b;}
@@ -85,6 +89,7 @@
   </div>
   <div id="chat"></div>
   <div id="lpqr" class="lp"></div>
+  <div id="myqr"><div class="t1">💸 PIX COM MENSAGEM</div><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#2b0a5e" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM15 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM28 14h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM28 16h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM25 28h1v1h-1zM28 28h1v1h-1z"/></svg><div class="t2">livepix.gg/jumasoca</div></div>
   <div id="cmds" class="out">
     <div class="hd"><b>💬 MANDA NO CHAT!</b><span>de graça 💜</span></div>
     <div class="sec">REAÇÕES (EMOJI + SOM)</div>
@@ -94,9 +99,20 @@
     </div>
     <div class="sec">SÓ SOM</div>
     <div class="grid">
-      <div class="c"><i>📯</i>!buzina</div><div class="c"><i>🥁</i>!tss</div><div class="c"><i>🎺</i>!triste</div>
-      <div class="c"><i>🌀</i>!boing</div><div class="c"><i>👏</i>!palmas</div><div class="c"><i>😨</i>!suspense</div>
-      <div class="c"><i>❌</i>!erro</div><div class="c"><i>🦆</i>!pato</div><div class="c"><i>🔨</i>!bonk</div>
+      <div class="c"><i>📯</i>!buzina</div>
+      <div class="c"><i>🥁</i>!tss</div>
+      <div class="c"><i>🎺</i>!triste</div>
+      <div class="c"><i>🌀</i>!boing</div>
+      <div class="c"><i>👏</i>!palmas</div>
+      <div class="c"><i>😨</i>!suspense</div>
+      <div class="c"><i>❌</i>!erro</div>
+      <div class="c"><i>🤣</i>!hiena</div>
+      <div class="c"><i>🔨</i>!bonk</div>
+      <div class="c"><i>💨</i>!pum</div>
+      <div class="c"><i>🐒</i>!zoeira</div>
+      <div class="c"><i>🪘</i>!rufar</div>
+      <div class="c"><i>🤧</i>!atchim</div>
+      <div class="c"><i>😵</i>!panico</div>
     </div>
     <div class="ft">💸 Pix com mensagem lida na live: <b>livepix.gg/jumasoca</b></div>
     <div class="bar" id="cmdbar"></div>
@@ -136,79 +152,19 @@
   }
   render();
 
-  // ---------- Sons (gerados no próprio navegador) ----------
-  var AC=null,somLiberado=false;
-  function ctx(){
-    if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
-    if(AC.state==='suspended'){AC.resume().catch(function(){});}
-    return AC;
-  }
-  function checarSom(){
-    var c=ctx();if(!c)return;
-    setTimeout(function(){
-      if(c.state!=='running'&&p.get('som')!=='0'&&p.get('botaosom')==='1')document.getElementById('somBtn').classList.remove('hide');
-      else somLiberado=true;
-    },800);
-  }
-  document.getElementById('somBtn').addEventListener('click',function(){ctx();somLiberado=true;this.classList.add('hide');tocar('caixa');});
-  document.addEventListener('pointerdown',function(){ctx();});
-  var VOL=Math.min(1,Math.max(0,num(p.get('vol'))||0.8));
-  function out(c){var g=c.createGain();g.gain.value=VOL;g.connect(c.destination);return g;}
-  function tom(c,dest,freq,t0,dur,tipo,vol,freqFim){
-    var o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(freq,t0);
-    if(freqFim)o.frequency.exponentialRampToValueAtTime(freqFim,t0+dur);
-    g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.4,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+0.05);
-  }
-  function ruido(c,dest,t0,dur,vol,filtro,fFreq){
-    var n=c.sampleRate*dur,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
-    for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
-    var s=c.createBufferSource();s.buffer=b;var g=c.createGain();
-    g.gain.setValueAtTime(vol||0.4,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    if(filtro){var f=c.createBiquadFilter();f.type=filtro;f.frequency.value=fFreq||1000;s.connect(f);f.connect(g);}else s.connect(g);
-    g.connect(dest);s.start(t0);
-  }
-  var SONS={
-    caixa:function(c,o,t){ // cha-ching de venda
-      tom(c,o,1318,t,0.12,'square',0.15);tom(c,o,1760,t+0.08,0.5,'triangle',0.35);tom(c,o,2637,t+0.08,0.45,'sine',0.2);
-      ruido(c,o,t+0.06,0.25,0.25,'highpass',5000);},
-    buzina:function(c,o,t){ // buzina de estádio
-      for(var r=0;r<3;r++){var tt=t+r*0.32,d=r==2?0.9:0.22;
-        [233,277,349].forEach(function(f){tom(c,o,f,tt,d,'sawtooth',0.12);});}},
-    tss:function(c,o,t){ // ba dum tss
-      tom(c,o,180,t,0.18,'sine',0.7,60);tom(c,o,140,t+0.2,0.2,'sine',0.7,50);
-      ruido(c,o,t+0.42,0.6,0.35,'highpass',7000);},
-    triste:function(c,o,t){ // trombone triste: wah wah wah waaah
-      [[293,0],[277,0.45],[261,0.9]].forEach(function(n){tom(c,o,n[0],t+n[1],0.42,'sawtooth',0.18);});
-      var o2=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      o2.type='sawtooth';o2.frequency.value=246;l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o2.frequency);
-      g.gain.setValueAtTime(0.18,t+1.35);g.gain.exponentialRampToValueAtTime(0.0001,t+2.6);o2.connect(g);g.connect(o);
-      o2.start(t+1.35);l.start(t+1.35);o2.stop(t+2.7);l.stop(t+2.7);},
-    boing:function(c,o,t){
-      var o2=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
-      o2.type='sine';o2.frequency.setValueAtTime(120,t);o2.frequency.exponentialRampToValueAtTime(520,t+0.6);
-      l.frequency.value=18;lg.gain.value=40;l.connect(lg);lg.connect(o2.frequency);
-      g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o2.connect(g);g.connect(o);
-      o2.start(t);l.start(t);o2.stop(t+0.75);l.stop(t+0.75);},
-    palmas:function(c,o,t){for(var i=0;i<26;i++)ruido(c,o,t+Math.random()*1.8,0.09,0.35,'bandpass',1200+Math.random()*1500);},
-    suspense:function(c,o,t){ // dun dun duuun
-      tom(c,o,196,t,0.35,'sawtooth',0.25);tom(c,o,185,t+0.45,0.35,'sawtooth',0.25);
-      tom(c,o,174,t+0.9,1.6,'sawtooth',0.28);tom(c,o,87,t+0.9,1.6,'sine',0.4);},
-    erro:function(c,o,t){tom(c,o,180,t,0.28,'square',0.2);tom(c,o,140,t+0.3,0.45,'square',0.2);},
-    vitoria:function(c,o,t){ // fanfarra
-      [[523,0],[659,0.15],[784,0.3],[1046,0.45],[784,0.7],[1046,0.85]].forEach(function(n,i){tom(c,o,n[0],t+n[1],i==5?0.9:0.2,'square',0.15);tom(c,o,n[0]/2,t+n[1],i==5?0.9:0.2,'triangle',0.2);});},
-    grito:function(c,o,t){ // susto
-      tom(c,o,700,t,0.9,'sawtooth',0.18,1500);ruido(c,o,t,0.9,0.3,'bandpass',2500);tom(c,o,60,t,0.4,'sine',0.7,30);},
-    pato:function(c,o,t){for(var i=0;i<2;i++){tom(c,o,520,t+i*0.25,0.16,'sawtooth',0.25,300);}},
-    bonk:function(c,o,t){tom(c,o,900,t,0.12,'square',0.3,200);ruido(c,o,t,0.08,0.4,'lowpass',2000);}
-  };
-  var ultimoSom=0;
+  // ---------- Sons (MP3 reais da pasta sons/, Mixkit – licença livre) ----------
+  var SONS=['caixa','moedas','vitoria','kkk','tss','triste','boing','palmas','suspense','erro','grito','hiena','bonk','buzina','pum','beijo','torcida','zoeira','rufar','atchim','panico'];
+  var VOL=Math.min(1,Math.max(0,num(p.get('vol'))||0.9));
+  var cache={};
+  SONS.forEach(function(n){var a=new Audio('sons/'+n+'.mp3');a.preload='auto';cache[n]=a;});
+  var ultimoSom=0,tocando=[];
   function tocar(nome,ignorarLimite){
-    if(p.get('som')==='0'||!SONS[nome])return;
+    if(p.get('som')!=='1'||SONS.indexOf(nome)<0)return; // som sai pela caixinha.html; ?som=1 liga aqui também
     var agora=Date.now();if(!ignorarLimite&&agora-ultimoSom<6000)return;ultimoSom=agora;
-    var c=ctx();if(!c)return;try{SONS[nome](c,out(c),c.currentTime+0.03);}catch(e){}
+    var a=cache[nome].cloneNode();a.volume=VOL;
+    var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(p.get('botaosom')==='1')document.getElementById('somBtn').classList.remove('hide');});
   }
-  checarSom();
+  document.getElementById('somBtn').addEventListener('click',function(){this.classList.add('hide');var a=cache.caixa.cloneNode();a.volume=VOL;a.play();});
 
   // ---------- Efeitos ----------
   var fx=document.getElementById('fx');
@@ -267,7 +223,7 @@
   // ---------- Comandos ----------
   // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
   // Qualquer um:    !kkk !susto !amor !fogo !doce !gg  (emoji + som)
-  //                 !buzina !tss !triste !boing !palmas !suspense !erro !grito !pato !bonk (só som)
+  //                 !buzina !tss !triste !boing !palmas !suspense !erro !hiena !bonk !pum !zoeira !rufar !atchim !panico (só som)
   // Sons: 1 a cada 6s pra todo mundo. ?som=0 desliga. ?vol=0.5 volume.
   // ?botaosom=1 mostra o botão "toque pra ativar os sons" (pra usar num 2º celular no Chrome)
   //                 !comandos mostra o card com a lista (1x por minuto). ?comandos=0 desliga o card.
@@ -275,10 +231,10 @@
   function comando(txt,tags){
     var t=txt.trim();if(t.charAt(0)!=='!')return false;
     var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
-    var SOM_REACAO={kkk:'tss',susto:'grito',amor:'boing',fogo:'buzina',doce:'caixa',gg:'vitoria'};
+    var SOM_REACAO={kkk:'kkk',susto:'grito',amor:'beijo',fogo:'torcida',doce:'moedas',gg:'vitoria'};
     if(c==='comandos'||c==='comando'||c==='cmds'){if(p.get('comandos')!=='0'&&Date.now()-ultimoCmd>60000){ultimoCmd=Date.now();mostrarComandos();}return true;}
     if(REACOES[c]){chuva(REACOES[c],22);tocar(SOM_REACAO[c]);return true;}
-    if(SONS[c]&&c!=='vitoria'){tocar(c);return true;}
+    if(SONS.indexOf(c)>=0&&['vitoria','caixa','moedas','kkk','grito','beijo','torcida'].indexOf(c)<0){tocar(c);return true;}
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
     var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora','som'];
     if(conhecidos.indexOf(c)<0)return false;
@@ -380,7 +336,7 @@
 
 
   // ---------- LivePix: QR Code + Alertas ----------
-  // ?livepix=0 desliga tudo | ?qr=0 só o QR | ?alertas=0 só os alertas
+  // ?livepix=0 desliga tudo | ?qr=0 esconde o QR | ?qr=livepix usa o widget do LivePix no lugar do QR próprio | ?alertas=0 só os alertas
   // ?qrs=2.8 tamanho do QR | ?qrpos=br|bl|tr|tl (canto) | ?as=1 tamanho do alerta | ?apos=centro|direita
   var LP_QR=p.get('qrid')||'6c83dd60-e768-4925-a619-67282929b53e';
   var LP_ALERT=p.get('alertid')||'1c0e203e-81cb-4373-8f31-efc0e474050c';
@@ -413,8 +369,10 @@
     a.style.transform='scale('+as+')';
   }
   if(p.get('qrcrop')==='0'){var st=document.createElement('style');st.textContent='#lpqr{width:800px!important;height:600px!important}#lpqr iframe{position:static!important}';document.head.appendChild(st);}
+  if(p.get('livepix')==='0')document.getElementById('myqr').classList.add('hide');
   if(p.get('livepix')!=='0'){
-    if(p.get('qr')!=='0')lpFrame(document.getElementById('lpqr'),LP_QR);else document.getElementById('lpqr').classList.add('hide');
+    if(p.get('qr')==='livepix')lpFrame(document.getElementById('lpqr'),LP_QR);else document.getElementById('lpqr').classList.add('hide');
+    if(p.get('qr')==='livepix'||p.get('qr')==='0')document.getElementById('myqr').classList.add('hide');
     if(p.get('alertas')!=='0')lpFrame(document.getElementById('lpalert'),LP_ALERT);else document.getElementById('lpalert').classList.add('hide');
     lpLayout();window.addEventListener('resize',lpLayout);
   } else {document.getElementById('lpqr').classList.add('hide');document.getElementById('lpalert').classList.add('hide');}
