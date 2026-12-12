@@ -265,7 +265,7 @@
   function comando(txt,tags){
     var t=txt.trim();if(t.charAt(0)!=='!')return false;
     var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
-    var SOM_REACAO={kkk:'kiko',susto:'grito',amor:'delicia',fogo:'uepa',doce:'pix',gg:'acertou'};
+    var SOM_REACAO={kkk:'kiko',susto:'grito',amor:'delicia',fogo:'faustao',doce:'pix',gg:'acertou'};
     if(c==='comandos'||c==='comando'||c==='cmds'){if(p.get('comandos')!=='0'&&Date.now()-ultimoCmd>60000){ultimoCmd=Date.now();mostrarComandos();}return true;}
     if(REACOES[c]){if(p.get('emojis')==='1')chuva(REACOES[c],22);figurinha(FIGIMG[c]?c:SOM_REACAO[c]);tocar(SOM_REACAO[c]);return true;}
     if(SONS.indexOf(c)>=0){figurinha(c);tocar(c);return true;}
