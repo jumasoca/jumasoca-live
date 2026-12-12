@@ -55,9 +55,9 @@
   var CANAL=(p.get('canal')||'jumasoca').toLowerCase();
   // comando -> arquivo em sons/
   var REACOES={kkk:['😂','kiko'],susto:['😱','grito'],amor:['💜','delicia'],fogo:['🔥','uepa'],doce:['🥜','pix'],gg:['🏆','acertou']};
-  var SONS={pix:'💸',kiko:'🤣',calma:'😳',cavalo:'🐴',rapaz:'🎤',errou:'❌',acertou:'🎯',uepa:'🙌',tome:'👊',eita:'😮',claudia:'🙄',rica:'🤑',laele:'🙈',tabaco:'🚬',marilene:'🍷',lula:'🤪',bolsonaro:'☕',irra:'🐭',faustao:'🔥',nazare:'🚶',mae:'🏠',alegria:'🎶',dinheiro:'💸',ohmygod:'🇺🇸',jaula:'💪',arrogante:'⚽',maconheiro:'🌿'};
+  var SONS={pix:'💸',kiko:'🤣',calma:'😳',cavalo:'🐴',rapaz:'🎤',errou:'❌',acertou:'🎯',uepa:'🙌',tome:'👊',eita:'😮',claudia:'🙄',rica:'🤑',laele:'🙈',tabaco:'🚬',marilene:'🍷',lula:'🤪',bolsonaro:'☕',irra:'🐭',faustao:'🔥',nazare:'🚶',mae:'🏠',alegria:'🎶',dinheiro:'💸',ohmygod:'🇺🇸',jaula:'💪',arrogante:'⚽',maconheiro:'🌿',jinglebell:'🔔'};
   var EXTRA={mais:'rica',comemora:'acertou'}; // só dono/mod // só dono/mod
-  var ARQS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra','faustao','nazare','mae','alegria','dinheiro','ohmygod','jaula','arrogante','maconheiro'];
+  var ARQS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra','faustao','nazare','mae','alegria','dinheiro','ohmygod','jaula','arrogante','maconheiro','jinglebell'];
   var cache={};ARQS.forEach(function(n){var a=new Audio('sons/'+n+'.mp3');a.preload='auto';cache[n]=a;});
   var vol=document.getElementById('vol');
   try{var v=localStorage.getItem('cx_vol');if(v)vol.value=v;}catch(e){}
