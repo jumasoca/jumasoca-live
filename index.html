@@ -34,6 +34,13 @@
   .msg .tw{display:inline-block;vertical-align:-.2em;width:1.05em;height:1.05em;margin-right:.3em;}
   .msg .name{font-weight:800;margin-right:.1em;}
   .hide{display:none!important;}
+  #pausa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+         background:radial-gradient(circle at 50% 40%,#7b2cbf,#240046 60%,#10002b);}
+  #pausa .p1{font-size:13vh;font-weight:800;line-height:1;color:#ffe066;-webkit-text-stroke:.5vh #000;paint-order:stroke fill;text-shadow:.8vh .8vh 0 #000;animation:bob 2.4s ease-in-out infinite;}
+  #pausa .p2{margin-top:2vh;font-size:4.5vh;font-weight:800;}
+  #pausa .p3{margin-top:2.5vh;font-size:3.4vh;font-weight:700;color:#e0aaff;}
+  #pausa .p4{margin-top:4vh;font-size:2.6vh;font-weight:700;opacity:.85;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5vh) rotate(2deg)}}
   .fig{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:figIn 2.6s cubic-bezier(.2,1.4,.4,1) forwards;}
   .fig svg{position:absolute;inset:-35% -18%;width:136%;height:170%;}
   .fig b{position:relative;font-weight:800;font-size:8.5vh;line-height:.95;text-align:center;max-width:44vw;color:#ffe066;letter-spacing:.01em;
@@ -93,6 +100,8 @@
 </style>
 </head>
 <body>
+  <div id="pausa" class="out hide"><div class="p1">JÁ VOLTAMOS! 🥜</div><div class="p2" id="ptxt">Pausa rapidinha</div><div class="p3" id="ptimer"></div>
+    <div class="p4">Enquanto isso, solta um meme no chat 👉 <b style="color:#ffd43b">!comandos</b></div></div>
   <div id="money" class="box out"><span class="rs">R$</span><span class="val" id="val">0,00</span></div>
   <div id="meta" class="out hide"><span id="metatxt"></span><div class="bar"><div class="fill" id="fill"></div></div></div>
   <div id="right">
@@ -275,6 +284,19 @@
     fx.appendChild(e);setTimeout(function(){e.remove();},2700);
   }
 
+
+  // ---------- Tela de pausa ----------
+  // !pausa [texto]  -> cobre a câmera (ex: !pausa fomos no banheiro)   !volta -> tira
+  var pausaIni=0,pausaTimer=null;
+  function pausar(txt){
+    document.getElementById('ptxt').textContent=txt||'Pausa rapidinha, já já a gente volta!';
+    document.getElementById('pausa').classList.remove('hide');pausaIni=Date.now();clearInterval(pausaTimer);
+    pausaTimer=setInterval(function(){var s=Math.floor((Date.now()-pausaIni)/1000);document.getElementById('ptimer').textContent='⏱ pausados há '+pad(Math.floor(s/60))+':'+pad(s%60);},500);
+    try{localStorage.setItem('jpausa',txt||'');}catch(e){}
+  }
+  try{var jp=localStorage.getItem('jpausa');if(jp!==null)setTimeout(function(){pausar(jp);},50);}catch(e){}
+  function voltar(){document.getElementById('pausa').classList.add('hide');clearInterval(pausaTimer);try{localStorage.removeItem('jpausa');}catch(e){}}
+
   // ---------- Comandos ----------
   // Dono/moderador: !vendas !mais !menos !meta !desafio !aviso !limpar !marca !comemora
   // Qualquer um:    !kkk !susto !amor !fogo !doce !gg  (emoji + som)
@@ -292,7 +314,7 @@
     if(SONS.indexOf(c)>=0){figurinha(c);tocar(c);return true;}
     if(FIGIMG[c]){figurinha(c);return true;} // só imagem
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
-    var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora','som'];
+    var conhecidos=['vendas','venda','mais','menos','meta','desafio','aviso','limpar','marca','comemora','som','pausa','volta','voltamos','brb'];
     if(conhecidos.indexOf(c)<0)return false;
     if(!ok)return true;
     var n=num(arg),antes=valor;
@@ -304,6 +326,8 @@
     else if(c==='aviso'){if(arg)banner('📢 AVISO',arg,0,15);return true;}
     else if(c==='limpar'){clearInterval(bannerTimer);document.getElementById('banner').classList.add('hide');return true;}
     else if(c==='marca'){marcar();return true;}
+    else if(c==='pausa'||c==='brb'){pausar(arg);return true;}
+    else if(c==='volta'||c==='voltamos'){voltar();return true;}
     else if(c==='som'){tocar(arg.toLowerCase(),true);return true;}
     else if(c==='comemora'){grande(arg||'BOAAA!','',['🎉','💜','🥜','🍬','🔥']);tocar('acertou',true);return true;}
     render();
@@ -384,7 +408,7 @@
           var txt=m[3].replace(/^\u0001ACTION (.*)\u0001$/,'$1');
           if(comando(txt,m[1])){
             var cm=txt.trim().split(/\s+/)[0].toLowerCase();
-            if(p.get('chatcmd')!=='0'&&['!vendas','!venda','!mais','!menos','!meta','!marca','!limpar','!desafio','!aviso','!comandos','!comando','!cmds'].indexOf(cm)<0)add(name,'🔊 '+cm,cor);
+            if(p.get('chatcmd')!=='0'&&['!vendas','!venda','!mais','!menos','!meta','!marca','!limpar','!desafio','!aviso','!comandos','!comando','!cmds','!pausa','!brb','!volta','!voltamos'].indexOf(cm)<0)add(name,'🔊 '+cm,cor);
             return;
           }
           add(name,txt,cor);
@@ -443,6 +467,7 @@
     comando('!vendas 190','badges=broadcaster/1');comando('!meta 200','badges=broadcaster/1');
     if(p.get('cmd')==='1')mostrarComandos(60);
     if(p.get('fig'))figurinha(p.get('fig'),true);
+    if(p.get('pausa'))pausar(p.get('pausa'));
     if(p.get('fx')==='1'){comando('!mais 15','badges=broadcaster/1');comando('!desafio 30 vender 10 paçocas','badges=moderator/1');comando('!kkk','badges=');comando('!vendas 9999','badges=');}
   }
 </script>
