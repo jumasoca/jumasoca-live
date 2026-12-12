@@ -249,8 +249,7 @@
     var agora=Date.now();if(!forcar&&agora-ultimaFig<2500)return;ultimaFig=agora;
     if(FIGIMG[nome]){
       var e2=document.createElement('div');e2.className='figimg';
-      e2.innerHTML='<img alt=""><b></b>';e2.querySelector('img').src=FIGIMG[nome];
-      e2.querySelector('b').textContent=(FIG[nome]||[''])[0]+' '+((FIG[nome]||['',''])[1]||'');
+      e2.innerHTML='<img alt="">';e2.querySelector('img').src=FIGIMG[nome];
       e2.style.setProperty('--r',(Math.random()*10-5)+'deg');
       e2.style.left=(38+Math.random()*14)+'vw';e2.style.top=(18+Math.random()*8)+'vh';
       fx.appendChild(e2);setTimeout(function(){e2.remove();},3100);return;
