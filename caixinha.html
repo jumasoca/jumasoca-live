@@ -48,22 +48,24 @@
 <div class="grid" id="g1"></div>
 <div class="sec">MEMES</div>
 <div class="grid" id="g2"></div>
-<footer>Toque nos botões pra soltar na hora (sem limite). Pelo chat: 1 som a cada 4s pra galera; vocês e os mods sem limite.</footer>
+<footer>Toque nos botões pra soltar na hora (sem limite). Pelo chat, a galera espera o meme anterior acabar (mín. 4s); vocês e os mods cortam e soltam na hora.</footer>
 
 <script>
   var p=new URLSearchParams(location.search);
   var CANAL=(p.get('canal')||'jumasoca').toLowerCase();
   // comando -> arquivo em sons/
   var REACOES={kkk:['😂','kiko'],susto:['😱','grito'],amor:['💜','delicia'],fogo:['🔥','uepa'],doce:['🥜','pix'],gg:['🏆','acertou']};
-  var SONS={pix:'💸',kiko:'🤣',calma:'😳',cavalo:'🐴',rapaz:'🎤',errou:'❌',acertou:'🎯',uepa:'🙌',tome:'👊',eita:'😮',claudia:'🙄',rica:'🤑',laele:'🙈',tabaco:'🚬',marilene:'🍷',lula:'🤪',bolsonaro:'☕',irra:'🐭'};
+  var SONS={pix:'💸',kiko:'🤣',calma:'😳',cavalo:'🐴',rapaz:'🎤',errou:'❌',acertou:'🎯',uepa:'🙌',tome:'👊',eita:'😮',claudia:'🙄',rica:'🤑',laele:'🙈',tabaco:'🚬',marilene:'🍷',lula:'🤪',bolsonaro:'☕',irra:'🐭',faustao:'🔥',nazare:'🚶',mae:'🏠',alegria:'🎶',dinheiro:'💸',ohmygod:'🇺🇸',jaula:'💪',arrogante:'⚽'};
   var EXTRA={mais:'rica',comemora:'acertou'}; // só dono/mod // só dono/mod
-  var ARQS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra'];
+  var ARQS=['pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra','faustao','nazare','mae','alegria','dinheiro','ohmygod','jaula','arrogante'];
   var cache={};ARQS.forEach(function(n){var a=new Audio('sons/'+n+'.mp3');a.preload='auto';cache[n]=a;});
   var vol=document.getElementById('vol');
   try{var v=localStorage.getItem('cx_vol');if(v)vol.value=v;}catch(e){}
   vol.oninput=function(){try{localStorage.setItem('cx_vol',vol.value);}catch(e){}};
 
-  function tocar(arq){var a=cache[arq].cloneNode();a.volume=+vol.value;a.play().catch(function(){});}
+  var atual=null;
+  function tocando(){return atual&&!atual.paused&&!atual.ended;}
+  function tocar(arq){if(tocando()){atual.pause();}var a=cache[arq].cloneNode();a.volume=+vol.value;atual=a;a.play().catch(function(){});}
   function mostra(txt){var l=document.getElementById('last');l.textContent=txt;l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash');}
   function btn(g,emoji,cmd,arq){
     var b=document.createElement('button');b.className='s';b.innerHTML='<i>'+emoji+'</i>!'+cmd;
@@ -102,7 +104,7 @@
     else if(EXTRA[c]&&vip){arq=EXTRA[c];emoji=c==='mais'?'💰':'🎉';}
     if(!arq)return;
     var agora=Date.now();
-    if(!vip&&agora-ultimo<4000)return;
+    if(!vip&&(agora-ultimo<4000||tocando()))return; // galera espera o meme anterior terminar
     ultimo=agora;tocar(arq);mostra(emoji+' '+nome+' soltou !'+c);
     if(BT[c]){BT[c].classList.add('hit');setTimeout(function(){BT[c].classList.remove('hit');},400);}
   }
