@@ -39,8 +39,9 @@
   .fig b{position:relative;font-weight:800;font-size:8.5vh;line-height:.95;text-align:center;max-width:44vw;color:#ffe066;letter-spacing:.01em;
          -webkit-text-stroke:.45vh #000;paint-order:stroke fill;text-shadow:.6vh .6vh 0 #000;}
   .fig b small{display:block;font-size:.5em;color:#fff;}
-  .figimg{position:absolute;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:figIn 3s cubic-bezier(.2,1.4,.4,1) forwards;text-align:center;}
-  .figimg img{display:block;height:42vh;border:.8vh solid #fff;border-radius:1.2vh;box-shadow:0 0 0 .4vh #000,1vh 1vh 0 rgba(0,0,0,.6);}
+  .figimg{position:absolute;right:.8vw;bottom:27vh;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:figSlide 3s ease-out forwards;}
+  @keyframes figSlide{0%{transform:translateX(130%)}10%{transform:translateX(-4%)}16%{transform:none}88%{transform:none;opacity:1}100%{transform:translateX(130%);opacity:0}}
+  .figimg img{display:block;height:21vh;border:.45vh solid #fff;border-radius:1vh;box-shadow:0 0 0 .3vh #000,.6vh .6vh 0 rgba(0,0,0,.5);}
   .figimg b{display:block;white-space:nowrap;margin-top:-3vh;position:relative;font-weight:800;font-size:5.5vh;color:#ffe066;-webkit-text-stroke:.35vh #000;paint-order:stroke fill;text-shadow:.5vh .5vh 0 #000;}
   @keyframes figIn{0%{transform:scale(0) rotate(var(--r));opacity:0}12%{transform:scale(1.25) rotate(var(--r));opacity:1}20%{transform:scale(1) rotate(var(--r))}
     25%{transform:translateX(-1vh) rotate(var(--r))}30%{transform:translateX(1vh) rotate(var(--r))}35%{transform:none rotate(var(--r))}
@@ -262,8 +263,6 @@
     if(FIGIMG[nome]){
       var e2=document.createElement('div');e2.className='figimg';
       e2.innerHTML='<img alt="">';e2.querySelector('img').src=FIGIMG[nome];
-      e2.style.setProperty('--r',(Math.random()*10-5)+'deg');
-      e2.style.left=(38+Math.random()*14)+'vw';e2.style.top=(18+Math.random()*8)+'vh';
       var dur=/\.gif$/.test(FIGIMG[nome])?5000:3100;e2.style.animationDuration=(dur/1000)+'s';fx.appendChild(e2);setTimeout(function(){e2.remove();},dur);return;
     }
     var e=document.createElement('div');e.className='fig';
