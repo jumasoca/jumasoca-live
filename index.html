@@ -199,7 +199,7 @@
   var cmdTimer=null,ultimoCmd=0;
   function mostrarComandos(seg){
     var el=document.getElementById('cmds'),run=document.getElementById('cmdrun');seg=seg||40;
-    var memes=SONS.filter(function(n){return ['grito','delicia'].indexOf(n)<0;}).concat(Object.keys(FIGIMG).filter(function(k){return SONS.indexOf(k)<0;}));
+    var memes=SONS.filter(function(n){return ['grito','delicia'].indexOf(n)<0;}).concat(Object.keys(FIGIMG).filter(function(k){return SONS.indexOf(k)<0&&!REACOES[k];}));
     run.innerHTML='Reações: <b>!kkk !susto !amor !fogo !doce !gg</b> &nbsp;·&nbsp; Memes: <b>'+memes.map(function(n){return '!'+n;}).join(' ')+'</b> &nbsp;·&nbsp; 💸 Pix com mensagem: <b>livepix.gg/jumasoca</b>';
     run.style.animationDuration=seg+'s';run.style.animation='none';void run.offsetWidth;run.style.animation='';run.style.animationDuration=seg+'s';
     clearTimeout(cmdTimer);el.classList.add('show');
@@ -218,7 +218,7 @@
     rica:['EU SOU','RICA! 🤑'],claudia:['ahã CLÁUDIA,','SENTA LÁ'],grito:['AAAAAHH!',''],laele:['LÁ ELE!',''],tabaco:['UM TABACO','BEM MASSA'],
     marilene:['OLÁ','MARILENE!'],lula:['SE É LOUCO,','COMPENSA NÃO'],bolsonaro:['SÓ VOU TOMAR','UM CAFÉ ☕']};
   // Imagens: coloque o arquivo em img/ e registre aqui (nome do comando -> arquivo)
-  var FIGIMG={bolsonaro:'img/bolsonaro.jpg',suco:'img/suco.jpg',lula:'img/lula.gif',cavalo:'img/cavalo.gif',uepa:'img/uepa.gif',kiko:'img/kiko.jpg',maconheiro:'img/maconheiro.jpg',calma:'img/calma.gif',rapaz:'img/rapaz.gif'};
+  var FIGIMG={bolsonaro:'img/bolsonaro.jpg',amor:'img/amor.jpg',lula:'img/lula.gif',cavalo:'img/cavalo.gif',uepa:'img/uepa.gif',kiko:'img/kiko.jpg',maconheiro:'img/maconheiro.jpg',calma:'img/calma.gif',rapaz:'img/rapaz.gif'};
   Object.keys(FIGIMG).forEach(function(k){var im=new Image();im.src=FIGIMG[k];});
   var CORES_FIG=['#ff2e88','#7b2cbf','#00b4d8','#ff6d00','#2b9348'];
   var ultimaFig=0;
@@ -267,7 +267,7 @@
     var m=t.match(/^!(\S+)\s*(.*)$/);var c=m[1].toLowerCase(),arg=m[2]||'';
     var SOM_REACAO={kkk:'kiko',susto:'grito',amor:'delicia',fogo:'uepa',doce:'pix',gg:'acertou'};
     if(c==='comandos'||c==='comando'||c==='cmds'){if(p.get('comandos')!=='0'&&Date.now()-ultimoCmd>60000){ultimoCmd=Date.now();mostrarComandos();}return true;}
-    if(REACOES[c]){if(p.get('emojis')==='1')chuva(REACOES[c],22);figurinha(SOM_REACAO[c]);tocar(SOM_REACAO[c]);return true;}
+    if(REACOES[c]){if(p.get('emojis')==='1')chuva(REACOES[c],22);figurinha(FIGIMG[c]?c:SOM_REACAO[c]);tocar(SOM_REACAO[c]);return true;}
     if(SONS.indexOf(c)>=0){figurinha(c);tocar(c);return true;}
     if(FIGIMG[c]){figurinha(c);return true;} // só imagem
     var ok=/(^|;)badges=[^;]*(broadcaster|moderator)\//.test(tags||'')||/(^|;)mod=1(;|$)/.test(tags||'');
