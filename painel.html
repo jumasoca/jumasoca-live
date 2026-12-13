@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Painel de vendas - jumasoca</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#120a1f;color:#fff;min-height:100vh;padding:14px 12px 30px;user-select:none}
+  h1{font-size:15px;margin:0 0 6px;color:#c9a7ff;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  #st{font-size:12px;font-weight:600;color:#ffb3b3}
+  #st.on{color:#8cf5a5}
+  .total{background:#1f1233;border:2px solid #7b2cbf;border-radius:18px;padding:14px;text-align:center;margin-bottom:12px}
+  .total small{display:block;color:#bba3dd;font-size:13px}
+  .total b{font-size:46px;letter-spacing:-1px}
+  .total .itens{font-size:12px;color:#bba3dd;margin-top:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:17px;font-weight:800;cursor:pointer;transition:transform .08s}
+  button:active{transform:scale(.95)}
+  .p{background:#7b2cbf;min-height:86px;line-height:1.15}
+  .p span{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:3px}
+  .p.t{background:#2b9348}.p.f{background:#c77d00}.p.o{background:#3a3a5a}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .undo{background:#5a2a2a}.zero{background:#2a2a3a;font-size:14px}
+  #ultimas{margin-top:14px;font-size:13px;color:#cbb8ea}
+  #ultimas div{padding:6px 2px;border-bottom:1px solid #2c1c45;display:flex;justify-content:space-between}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+  .modal.show{display:flex}
+  .card{background:#1f1233;border:2px solid #7b2cbf;border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center}
+  .card h2{margin:0 0 10px;font-size:18px}
+  .card input{width:100%;font-size:34px;text-align:center;padding:10px;border-radius:12px;border:0;margin-bottom:12px;font-weight:800}
+  .card .row{margin-top:0}
+  .ok{background:#2b9348}.no{background:#3a3a5a}
+  #flash{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-size:44px;font-weight:900;opacity:0;pointer-events:none;transition:all .35s;text-shadow:0 3px 12px #000}
+  #flash.go{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .dica{font-size:11px;color:#8d7aa8;margin-top:16px;line-height:1.4}
+</style>
+</head>
+<body>
+<h1>🥜 Vendas jumasoca <span id="st">conectando…</span></h1>
+<div class="total"><small>Vendido hoje</small><b id="tot">R$ 0,00</b><div class="itens" id="itens"></div></div>
+
+<div class="grid">
+  <button class="p" data-v="1" data-k="pacoca" data-q="1">Paçoca<span>R$ 1</span></button>
+  <button class="p" data-v="5" data-k="pacoca" data-q="7">7 paçocas<span>R$ 5</span></button>
+  <button class="p t" data-v="5" data-k="trident" data-q="1">Trident<span>R$ 5</span></button>
+  <button class="p t" data-v="8" data-k="trident" data-q="2">2 Trident<span>R$ 8</span></button>
+  <button class="p f" data-v="3" data-k="fini" data-q="1">Fini<span>R$ 3</span></button>
+  <button class="p f" data-v="5" data-k="fini" data-q="2">2 Fini<span>R$ 5</span></button>
+  <button class="p o" id="boutro" style="grid-column:1/3">💸 Valor personalizado<span>ex: 2,75 · 12 · 0,50</span></button>
+</div>
+<div class="row">
+  <button class="undo" id="bundo">↩ Desfazer</button>
+  <button class="zero" id="bzero">Zerar / corrigir total</button>
+</div>
+<div id="ultimas"></div>
+<div class="dica">Cada botão soma no contador da live na hora e toca o "Eu sou rica!" na caixinha.<br>Dá pra usar nos dois celulares ao mesmo tempo, o total é o mesmo.<br>Comece a noite com "Zerar".</div>
+
+<div class="modal" id="mod"><div class="card">
+  <h2 id="mt">Valor</h2>
+  <input id="mi" type="text" inputmode="decimal" autocomplete="off">
+  <div class="row"><button class="no" id="mno">Cancelar</button><button class="ok" id="mok">OK</button></div>
+</div></div>
+<div id="flash"></div>
+
+<script>
+var TOPICO='jumasoca-vendas-8q3kz7wd2m';
+var URLP='https://ntfy.sh/'+TOPICO;
+function ler(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function salvar(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function brl(n){return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+var total=+(ler('pv_total')||0), itens={}, hist=[], ultimoTs=0;
+try{itens=JSON.parse(ler('pv_itens')||'{}');}catch(e){itens={};}
+try{hist=JSON.parse(ler('pv_hist')||'[]');}catch(e){hist=[];}
+
+function desenha(){
+  document.getElementById('tot').textContent='R$ '+brl(total);
+  var nomes={pacoca:'paçoca',trident:'trident',fini:'fini'},t=[];
+  for(var k in itens)if(itens[k]>0)t.push(itens[k]+' '+(nomes[k]||k));
+  document.getElementById('itens').textContent=t.join(' · ');
+  var u=document.getElementById('ultimas');u.innerHTML='';
+  hist.slice(-6).reverse().forEach(function(h){var d=document.createElement('div');
+    d.innerHTML='<span>'+h.l+'</span><b>'+(h.d>=0?'+':'')+'R$ '+brl(h.d)+'</b>';u.appendChild(d);});
+  salvar('pv_total',total);salvar('pv_itens',JSON.stringify(itens));salvar('pv_hist',JSON.stringify(hist.slice(-40)));
+}
+function flash(t){var f=document.getElementById('flash');f.textContent=t;f.classList.add('go');setTimeout(function(){f.classList.remove('go');},650);}
+function envia(d){
+  var msg={t:'set',v:Math.round(total*100)/100,d:d,ts:Date.now()};ultimoTs=msg.ts;
+  fetch(URLP,{method:'POST',body:JSON.stringify(msg)}).then(function(r){
+    if(!r.ok)throw 0;st(true);
+  }).catch(function(){st(false,'falhou envio - tente de novo');});
+}
+function venda(v,label,k,q){
+  if(!(v>0))return;
+  total=Math.round((total+v)*100)/100;
+  if(k){itens[k]=(itens[k]||0)+(q||1);}
+  hist.push({d:v,l:label,k:k||'',q:q||0});
+  desenha();envia(v);flash('+R$ '+brl(v));
+  if(navigator.vibrate)navigator.vibrate(40);
+}
+document.querySelectorAll('.p[data-v]').forEach(function(b){
+  b.addEventListener('click',function(){venda(+b.dataset.v,b.firstChild.textContent.trim(),b.dataset.k,+b.dataset.q);});
+});
+document.getElementById('boutro').addEventListener('click',function(){
+  pergunta('Quanto entrou? (R$)','',function(v){venda(Math.round(v*100)/100,'Valor personalizado');});
+});
+document.getElementById('bundo').addEventListener('click',function(){
+  var h=hist.pop();if(!h){flash('nada pra desfazer');return;}
+  total=Math.max(0,Math.round((total-h.d)*100)/100);
+  if(h.k&&itens[h.k])itens[h.k]=Math.max(0,itens[h.k]-(h.q||1));
+  desenha();envia(-h.d);flash('desfeito');
+});
+document.getElementById('bzero').addEventListener('click',function(){
+  pergunta('Total certo agora (0 = zerar a noite)',0,function(v){
+    if(isNaN(v)||v<0)return;var d=v-total;total=v;if(v===0){itens={};hist=[];}
+    else hist.push({d:d,l:'Ajuste de total'});
+    desenha();envia(0);flash('total: R$ '+brl(v));
+  });
+});
+// modal simples (sem alert/confirm do navegador)
+var cb=null;
+function pergunta(t,val,f){cb=f;document.getElementById('mt').textContent=t;var i=document.getElementById('mi');i.value=val;
+  document.getElementById('mod').classList.add('show');setTimeout(function(){i.focus();i.select();},50);}
+function fecha(){document.getElementById('mod').classList.remove('show');cb=null;}
+document.getElementById('mno').addEventListener('click',fecha);
+document.getElementById('mok').addEventListener('click',function(){var v=parseFloat(String(document.getElementById('mi').value).replace(',','.'));var f=cb;fecha();if(f)f(v);});
+document.getElementById('mi').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('mok').click();});
+
+function st(ok,txt){var s=document.getElementById('st');s.className=ok?'on':'';s.textContent=txt||(ok?'conectado ✅':'sem conexão');}
+// Sincroniza com o outro celular (escuta o mesmo tópico)
+function aplica(msg){try{var m=JSON.parse(msg.message);}catch(e){return;}
+  if(m.t!=='set'||m.ts===ultimoTs)return;
+  if(Math.abs(m.v-total)>0.001){total=m.v;if(m.v===0){itens={};hist=[];}desenha();}
+}
+function conectar(){
+  var ws;try{ws=new WebSocket('wss://ntfy.sh/'+TOPICO+'/ws');}catch(e){setTimeout(conectar,4000);return;}
+  ws.onopen=function(){st(true);};
+  ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==='message')aplica(m);}catch(x){}};
+  ws.onclose=function(){st(false);setTimeout(conectar,3000);};
+}
+// pega o último total salvo (últimas 12h) ao abrir
+fetch(URLP+'/json?poll=1&since=12h').then(function(r){return r.text();}).then(function(t){
+  var linhas=t.trim().split('\n').filter(Boolean);if(!linhas.length)return;
+  var u=JSON.parse(linhas[linhas.length-1]);if(u.event==='message'){var m=JSON.parse(u.message);if(m.t==='set'&&Math.abs(m.v-total)>0.001){total=m.v;desenha();}}
+}).catch(function(){});
+desenha();conectar();
+</script>
+</body>
+</html>
