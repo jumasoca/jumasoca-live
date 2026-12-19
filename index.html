@@ -20,6 +20,9 @@
   #aovivo .dot{width:1.6vh;height:1.6vh;border-radius:50%;background:#ff2e4d;box-shadow:0 0 1vh #ff2e4d;animation:pisca 1.4s infinite;}
   #aovivo .tempo{color:#fff;}#aovivo .loc{color:#e0c3ff;font-size:2.8vh;}
   @keyframes pisca{50%{opacity:.25}}
+  #tiktok{position:absolute;top:7.2vh;left:1.2vw;font-weight:800;font-size:2.6vh;color:#fff;transition:opacity .8s,transform .8s;}
+  #tiktok.off{opacity:0;transform:translateX(-2vw);}
+  #tiktok b{color:#ff4fa3;}
   #meta{position:absolute;top:8vh;left:1.2vw;width:15vw;font-weight:800;font-size:1.9vh;line-height:1.1;}
   #meta .bar{height:1vh;background:rgba(255,255,255,.25);border-radius:1vh;overflow:hidden;margin-top:.4vh;box-shadow:0 0 0 2px #000;}
   #meta .fill{height:100%;background:linear-gradient(90deg,#9d4edd,#e0aaff);width:0;transition:width .6s;}
@@ -102,6 +105,7 @@
   <div id="pausa" class="out hide"><div class="p1">JÁ VOLTAMOS! 🥜</div><div class="p2" id="ptxt">Pausa rapidinha</div><div class="p3" id="ptimer"></div>
     <div class="p4">Enquanto isso, solta um meme no chat 👉 <b style="color:#ffd43b">!comandos</b></div></div>
   <div id="aovivo" class="box out hide"><span class="dot"></span><span class="tempo" id="tempo">AO VIVO</span><span class="loc" id="loc"></span></div>
+  <div id="tiktok" class="box out off">📱 TikTok: <b>@jumasoca_</b></div>
   <div id="money" class="box out"><span class="rs">R$</span><span class="val" id="val">0,00</span></div>
   <div id="meta" class="out hide"><span id="metatxt"></span><div class="bar"><div class="fill" id="fill"></div></div></div>
   <div id="right">
@@ -162,6 +166,13 @@
     document.getElementById('loc').textContent=det?'📍 '+LOCAL:'';
   }
   if(!MOSTRA_DIN){document.getElementById('aovivo').classList.remove('hide');desenhaAoVivo();setInterval(desenhaAoVivo,30000);}
+
+  // ---------- TikTok discreto: aparece 12s a cada 8 min (?tiktok=0 desliga, ?ttmin=N muda o intervalo) ----------
+  if(p.get('tiktok')!=='0'){
+    var tt=document.getElementById('tiktok'),ttMin=num(p.get('ttmin'));if(isNaN(ttMin)||ttMin<2)ttMin=8;
+    function mostraTT(){tt.classList.remove('off');setTimeout(function(){tt.classList.add('off');},12000);}
+    setTimeout(mostraTT,60000);setInterval(mostraTT,ttMin*60000);
+  }
 
   // ---------- Sons (MP3 reais da pasta sons/, Mixkit – licença livre) ----------
   var SONS=['faaah','faro','gemidao','sourica','pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra','faustao','nazare','mae','alegria','dinheiro','ohmygod','jaula','arrogante','maconheiro','jinglebell'];
