@@ -113,6 +113,8 @@
   <div id="mark" class="out hide">📌 MOMENTO MARCADO</div>
   <div id="big" class="out hide"><span class="l1" id="big1"></span><span class="l2" id="big2"></span></div>
   <div id="lpalert" class="lp"></div>
+<script src="js/mqtt.min.js"></script>
+<script src="js/vendas.js"></script>
 <script>
   /* Parâmetros no link:
      ?v=35         valor inicial (senão usa o último salvo)
@@ -293,7 +295,7 @@
   }
 
 
-  // ---------- Painel de vendas (painel.html via ntfy.sh) ----------
+  // ---------- Painel de vendas (painel.html via MQTT, js/vendas.js) ----------
   var TOPICO_VENDAS='jumasoca-vendas-8q3kz7wd2m';
   function vendaPainel(raw,aoVivo){
     try{var m=JSON.parse(raw);}catch(e){return;}
@@ -303,15 +305,8 @@
     render();
     if(aoVivo&&meta>0&&antes<meta&&valor>=meta)(grande('META BATIDA!','R$ '+brl(valor)+' 🥜🍬',['🎉','💜','🥜','🍬','💰']),tocar('acertou',true));
   }
-  if(p.get('painel')!=='0'){
-    fetch('https://ntfy.sh/'+TOPICO_VENDAS+'/json?poll=1&since=12h').then(function(r){return r.text();}).then(function(t){
-      var l=t.trim().split('\n').filter(Boolean);if(!l.length)return;var u=JSON.parse(l[l.length-1]);if(u.event==='message')vendaPainel(u.message,false);
-    }).catch(function(){});
-    (function conectarPainel(){
-      var ws;try{ws=new WebSocket('wss://ntfy.sh/'+TOPICO_VENDAS+'/ws');}catch(e){setTimeout(conectarPainel,5000);return;}
-      ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==='message')vendaPainel(m.message,true);}catch(x){}};
-      ws.onclose=function(){setTimeout(conectarPainel,4000);};
-    })();
+  if(p.get('painel')!=='0'&&window.VendasBus){
+    VendasBus.ouvir(function(m,retida){vendaPainel(JSON.stringify(m),!retida);});
   }
 
   // ---------- Data e hora (24h, Brasília) ----------

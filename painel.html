@@ -64,6 +64,8 @@
 </div></div>
 <div id="flash"></div>
 
+<script src="js/mqtt.min.js"></script>
+<script src="js/vendas.js"></script>
 <script>
 var TOPICO='jumasoca-vendas-8q3kz7wd2m';
 var URLP='https://ntfy.sh/'+TOPICO;
@@ -85,11 +87,11 @@ function desenha(){
   salvar('pv_total',total);salvar('pv_itens',JSON.stringify(itens));salvar('pv_hist',JSON.stringify(hist.slice(-40)));
 }
 function flash(t){var f=document.getElementById('flash');f.textContent=t;f.classList.add('go');setTimeout(function(){f.classList.remove('go');},650);}
+var pendente=false;
 function envia(d){
   var msg={t:'set',v:Math.round(total*100)/100,d:d,ts:Date.now()};ultimoTs=msg.ts;
-  fetch(URLP,{method:'POST',body:JSON.stringify(msg)}).then(function(r){
-    if(!r.ok)throw 0;st(true);
-  }).catch(function(){st(false,'falhou envio - tente de novo');});
+  if(window.VendasBus&&VendasBus.publicar(msg)){st(true,'enviado ✅');pendente=false;}
+  else{pendente=true;st(false,'sem sinal - envia sozinho quando voltar');}
 }
 function venda(v,label,k,q){
   if(!(v>0))return;
@@ -129,22 +131,14 @@ document.getElementById('mi').addEventListener('keydown',function(e){if(e.key===
 
 function st(ok,txt){var s=document.getElementById('st');s.className=ok?'on':'';s.textContent=txt||(ok?'conectado ✅':'sem conexão');}
 // Sincroniza com o outro celular (escuta o mesmo tópico)
-function aplica(msg){try{var m=JSON.parse(msg.message);}catch(e){return;}
-  if(m.t!=='set'||m.ts===ultimoTs)return;
-  if(Math.abs(m.v-total)>0.001){total=m.v;if(m.v===0){itens={};hist=[];}desenha();}
+if(window.VendasBus){
+  VendasBus.estado(function(on){st(on);if(on&&pendente){pendente=false;envia(0);}});
+  VendasBus.ouvir(function(m){
+    if(pendente)return;
+    if(Math.abs(m.v-total)>0.001){total=m.v;if(m.v===0){itens={};hist=[];}desenha();}
+  });
 }
-function conectar(){
-  var ws;try{ws=new WebSocket('wss://ntfy.sh/'+TOPICO+'/ws');}catch(e){setTimeout(conectar,4000);return;}
-  ws.onopen=function(){st(true);};
-  ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==='message')aplica(m);}catch(x){}};
-  ws.onclose=function(){st(false);setTimeout(conectar,3000);};
-}
-// pega o último total salvo (últimas 12h) ao abrir
-fetch(URLP+'/json?poll=1&since=12h').then(function(r){return r.text();}).then(function(t){
-  var linhas=t.trim().split('\n').filter(Boolean);if(!linhas.length)return;
-  var u=JSON.parse(linhas[linhas.length-1]);if(u.event==='message'){var m=JSON.parse(u.message);if(m.t==='set'&&Math.abs(m.v-total)>0.001){total=m.v;desenha();}}
-}).catch(function(){});
-desenha();conectar();
+desenha();
 </script>
 </body>
 </html>

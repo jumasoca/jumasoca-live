@@ -50,6 +50,8 @@
 <div class="grid" id="g2"></div>
 <footer>Toque nos botões pra soltar na hora (sem limite). Pelo chat, a galera espera o meme anterior acabar (mín. 4s); vocês e os mods cortam e soltam na hora.</footer>
 
+<script src="js/mqtt.min.js"></script>
+<script src="js/vendas.js"></script>
 <script>
   var p=new URLSearchParams(location.search);
   var CANAL=(p.get('canal')||'jumasoca').toLowerCase();
@@ -109,13 +111,10 @@
     if(BT[c]){BT[c].classList.add('hit');setTimeout(function(){BT[c].classList.remove('hit');},400);}
   }
 
-  // Painel de vendas: toca "Eu sou rica!" a cada venda
-  (function conectarPainel(){
-    var ws;try{ws=new WebSocket('wss://ntfy.sh/jumasoca-vendas-8q3kz7wd2m/ws');}catch(e){setTimeout(conectarPainel,5000);return;}
-    ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event!=='message')return;var v=JSON.parse(m.message);
-      if(v.t==='set'&&v.d>0){tocar('sourica');mostra('💰 venda +R$ '+String(v.d).replace('.',','));}}catch(x){}};
-    ws.onclose=function(){setTimeout(conectarPainel,4000);};
-  })();
+  // Painel de vendas: toca "Eu sou rica!" a cada venda (não toca no total guardado ao abrir)
+  if(window.VendasBus)VendasBus.ouvir(function(v,retida){
+    if(!retida&&v.d>0){tocar('sourica');mostra('💰 venda +R$ '+String(v.d).replace('.',','));}
+  });
   (function conectar(){
     var ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
     ws.onopen=function(){ws.send('CAP REQ :twitch.tv/tags');ws.send('PASS SCHMOOPIIE');ws.send('NICK justinfan'+Math.floor(10000+Math.random()*80000));ws.send('JOIN #'+CANAL);
