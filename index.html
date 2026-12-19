@@ -157,8 +157,9 @@
   var inicio=+ler('jstart')||0;if(!inicio||Date.now()-inicio>10*3600*1000){inicio=Date.now();salvar('jstart',inicio);}
   function desenhaAoVivo(){
     var min=Math.floor((Date.now()-inicio)/60000),h=Math.floor(min/60),mm=min%60;
-    document.getElementById('tempo').textContent='AO VIVO '+(h>0?h+'h'+String(mm).padStart(2,'0'):mm+' min');
-    document.getElementById('loc').textContent='📍 '+LOCAL;
+    var det=p.get('tempo')==='1'; // ?tempo=1 mostra minutagem e local
+    document.getElementById('tempo').textContent='AO VIVO'+(det?' '+(h>0?h+'h'+String(mm).padStart(2,'0'):mm+' min'):'');
+    document.getElementById('loc').textContent=det?'📍 '+LOCAL:'';
   }
   if(!MOSTRA_DIN){document.getElementById('aovivo').classList.remove('hide');desenhaAoVivo();setInterval(desenhaAoVivo,30000);}
 
@@ -450,7 +451,7 @@
   if(p.get('livepix')==='0')document.getElementById('myqr').classList.add('hide');
   if(p.get('livepix')!=='0'){
     if(p.get('qr')==='livepix')lpFrame(document.getElementById('lpqr'),LP_QR);else document.getElementById('lpqr').classList.add('hide');
-    if(p.get('qr')==='livepix'||p.get('qr')==='0')document.getElementById('myqr').classList.add('hide');
+    if(p.get('qr')!=='1')document.getElementById('myqr').classList.add('hide'); // QR desligado por padrão (?qr=1 liga)
     if(p.get('alertas')!=='0')lpFrame(document.getElementById('lpalert'),LP_ALERT);else document.getElementById('lpalert').classList.add('hide');
     lpLayout();window.addEventListener('resize',lpLayout);
   } else {document.getElementById('lpqr').classList.add('hide');document.getElementById('lpalert').classList.add('hide');}
