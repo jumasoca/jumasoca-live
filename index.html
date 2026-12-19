@@ -16,6 +16,10 @@
   #money{position:absolute;top:1.6vh;left:1.2vw;display:flex;align-items:center;gap:1vh;font-weight:800;line-height:1;}
   #money .rs{font-size:3.6vh;color:#e0c3ff;}
   #money .val{font-size:4.6vh;}
+  #aovivo{position:absolute;top:1.6vh;left:1.2vw;display:flex;align-items:center;gap:1.2vh;font-weight:800;line-height:1.15;font-size:3.2vh;}
+  #aovivo .dot{width:1.6vh;height:1.6vh;border-radius:50%;background:#ff2e4d;box-shadow:0 0 1vh #ff2e4d;animation:pisca 1.4s infinite;}
+  #aovivo .tempo{color:#fff;}#aovivo .loc{color:#e0c3ff;font-size:2.8vh;}
+  @keyframes pisca{50%{opacity:.25}}
   #meta{position:absolute;top:8vh;left:1.2vw;width:15vw;font-weight:800;font-size:1.9vh;line-height:1.1;}
   #meta .bar{height:1vh;background:rgba(255,255,255,.25);border-radius:1vh;overflow:hidden;margin-top:.4vh;box-shadow:0 0 0 2px #000;}
   #meta .fill{height:100%;background:linear-gradient(90deg,#9d4edd,#e0aaff);width:0;transition:width .6s;}
@@ -97,6 +101,7 @@
 <body>
   <div id="pausa" class="out hide"><div class="p1">JÁ VOLTAMOS! 🥜</div><div class="p2" id="ptxt">Pausa rapidinha</div><div class="p3" id="ptimer"></div>
     <div class="p4">Enquanto isso, solta um meme no chat 👉 <b style="color:#ffd43b">!comandos</b></div></div>
+  <div id="aovivo" class="box out hide"><span class="dot"></span><span class="tempo" id="tempo">AO VIVO</span><span class="loc" id="loc"></span></div>
   <div id="money" class="box out"><span class="rs">R$</span><span class="val" id="val">0,00</span></div>
   <div id="meta" class="out hide"><span id="metatxt"></span><div class="bar"><div class="fill" id="fill"></div></div></div>
   <div id="right">
@@ -132,10 +137,13 @@
   // ---------- Dinheiro + meta ----------
   var valor=num(p.get('v'));if(isNaN(valor))valor=num(ler('jv'));if(isNaN(valor))valor=0;
   var meta=num(p.get('meta'));if(isNaN(meta))meta=num(ler('jm'));if(isNaN(meta))meta=0;
+  // Contador de dinheiro DESLIGADO por padrão (foco na venda). Liga com ?dinheiro=1
+  var MOSTRA_DIN=p.get('dinheiro')==='1';
+  if(!MOSTRA_DIN){document.getElementById('money').classList.add('hide');}
   function render(){
     document.getElementById('val').textContent=brl(valor);
     var m=document.getElementById('meta');
-    if(meta>0){
+    if(meta>0&&MOSTRA_DIN){
       m.classList.remove('hide');
       document.getElementById('metatxt').textContent='Meta: R$ '+brl(meta);
       document.getElementById('fill').style.width=Math.min(100,valor/meta*100)+'%';
@@ -143,6 +151,16 @@
     salvar('jv',valor);salvar('jm',meta);
   }
   render();
+
+  // ---------- AO VIVO há Xh Ym + local (no lugar do dinheiro, não precisa mexer) ----------
+  var LOCAL=p.get('local')||ler('jloc')||'Águas Claras';
+  var inicio=+ler('jstart')||0;if(!inicio||Date.now()-inicio>10*3600*1000){inicio=Date.now();salvar('jstart',inicio);}
+  function desenhaAoVivo(){
+    var min=Math.floor((Date.now()-inicio)/60000),h=Math.floor(min/60),mm=min%60;
+    document.getElementById('tempo').textContent='AO VIVO '+(h>0?h+'h'+String(mm).padStart(2,'0'):mm+' min');
+    document.getElementById('loc').textContent='📍 '+LOCAL;
+  }
+  if(!MOSTRA_DIN){document.getElementById('aovivo').classList.remove('hide');desenhaAoVivo();setInterval(desenhaAoVivo,30000);}
 
   // ---------- Sons (MP3 reais da pasta sons/, Mixkit – licença livre) ----------
   var SONS=['faaah','faro','gemidao','sourica','pix','kiko','calma','cavalo','rapaz','errou','acertou','uepa','tome','eita','delicia','rica','claudia','grito','laele','tabaco','marilene','lula','bolsonaro','irra','faustao','nazare','mae','alegria','dinheiro','ohmygod','jaula','arrogante','maconheiro','jinglebell'];
@@ -160,7 +178,7 @@
 
   // ---------- Efeitos ----------
   var fx=document.getElementById('fx');
-  function popVenda(n){var e=document.createElement('div');e.className='pop out';e.textContent='+R$ '+brl(n)+' 🥜';fx.appendChild(e);setTimeout(function(){e.remove();},1900);}
+  function popVenda(n){if(!MOSTRA_DIN)return;var e=document.createElement('div');e.className='pop out';e.textContent='+R$ '+brl(n)+' 🥜';fx.appendChild(e);setTimeout(function(){e.remove();},1900);}
   var ultimaChuva=0;
   function chuva(emojis,qtd){
     var agora=Date.now();if(agora-ultimaChuva<8000)return;ultimaChuva=agora;
@@ -285,6 +303,8 @@
     else if(c==='aviso'){if(arg)banner('📢 AVISO',arg,0,15);return true;}
     else if(c==='limpar'){clearInterval(bannerTimer);document.getElementById('banner').classList.add('hide');return true;}
     else if(c==='marca'){marcar();return true;}
+    else if(c==='local'){if(arg){LOCAL=arg;salvar('jloc',arg);desenhaAoVivo();}return true;}
+    else if(c==='zerartempo'){inicio=Date.now();salvar('jstart',inicio);desenhaAoVivo();return true;}
     else if(c==='pausa'||c==='brb'){pausar(arg);return true;}
     else if(c==='volta'||c==='voltamos'){voltar();return true;}
     else if(c==='som'){tocar(arg.toLowerCase(),true);return true;}
@@ -382,7 +402,7 @@
           var txt=m[3].replace(/^\u0001ACTION (.*)\u0001$/,'$1');
           if(comando(txt,m[1])){
             var cm=txt.trim().split(/\s+/)[0].toLowerCase();
-            if(p.get('chatcmd')!=='0'&&['!vendas','!venda','!mais','!menos','!meta','!marca','!limpar','!desafio','!aviso','!comandos','!comando','!cmds','!pausa','!brb','!volta','!voltamos'].indexOf(cm)<0)add(name,'🔊 '+cm,cor);
+            if(p.get('chatcmd')!=='0'&&['!vendas','!venda','!mais','!menos','!meta','!marca','!limpar','!desafio','!aviso','!comandos','!comando','!cmds','!pausa','!brb','!volta','!voltamos','!local','!zerartempo'].indexOf(cm)<0)add(name,'🔊 '+cm,cor);
             return;
           }
           add(name,txt,cor);
